@@ -2,6 +2,9 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Sidebar from './sidebar'
 import AlertaTercerizaciones from './alerta-tercerizaciones'
+import GuardiaInactividad from './guardia-inactividad'
+import MensajesPendientes from './mensajes-pendientes'
+import { listarMensajesPendientes } from '@/lib/services/mensajes'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -30,8 +33,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     tercerizacionesEnCurso = count ?? 0
   }
 
+  const mensajesPendientes = user ? await listarMensajesPendientes() : []
+
   return (
     <div className="flex min-h-screen bg-gray-50">
+      <GuardiaInactividad />
+      <MensajesPendientes mensajes={mensajesPendientes} />
       <div className="md:sticky md:top-0 md:h-screen md:shrink-0">
         <Sidebar nombre={perfil?.nombre ?? 'Usuario'} rol={perfil?.rol ?? ''} />
       </div>

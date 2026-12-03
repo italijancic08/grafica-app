@@ -22,6 +22,7 @@ import {
   Settings,
   LogOut,
   Bell,
+  MessageSquare,
   Menu,
   X,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ const NAV_COMPARTIDA = [
   { nombre: 'Pendientes de pago', href: '/deudas', icono: Wallet },
   { nombre: 'Caja', href: '/caja', icono: Banknote },
   { nombre: 'Fichaje', href: '/fichaje', icono: Clock3 },
+  { nombre: 'Mensajes', href: '/mensajes', icono: MessageSquare },
   { nombre: 'Tercerizaciones', href: '/tercerizados', icono: Truck },
   { nombre: 'Recibos', href: '/facturas', icono: Receipt },
 ]

@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
+// La sesión expira tras 60 minutos sin actividad.
+const COOKIE_ACTIVIDAD = 'ultima_actividad'
+const LIMITE_INACTIVIDAD_MS = 60 * 60 * 1000
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
     request,
@@ -31,6 +35,24 @@ export async function middleware(request: NextRequest) {
 
   const esRutaLogin = request.nextUrl.pathname.startsWith('/login')
 
+  // Expiración por inactividad: si pasaron más de 60 min desde la última
+  // actividad registrada, se cierra la sesión.
+  const ahora = Date.now()
+  const ultima = Number(request.cookies.get(COOKIE_ACTIVIDAD)?.value)
+  if (user && Number.isFinite(ultima) && ultima > 0 && ahora - ultima > LIMITE_INACTIVIDAD_MS) {
+    await supabase.auth.signOut()
+    let destino = response
+    if (!esRutaLogin) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.search = '?motivo=inactividad'
+      destino = NextResponse.redirect(url)
+      response.cookies.getAll().forEach((c) => destino.cookies.set(c))
+    }
+    destino.cookies.delete(COOKIE_ACTIVIDAD)
+    return destino
+  }
+
   // Si no hay usuario y no está en /login, lo mandamos a /login
   if (!user && !esRutaLogin) {
     const url = request.nextUrl.clone()
@@ -43,6 +65,21 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return NextResponse.redirect(url)
+  }
+
+  // Se renueva la marca de actividad, salvo en precargas automáticas de Next
+  // (no son actividad real del usuario).
+  const esPrecarga =
+    request.headers.has('next-router-prefetch') ||
+    request.headers.get('purpose') === 'prefetch'
+  if (user && !esPrecarga) {
+    response.cookies.set(COOKIE_ACTIVIDAD, String(ahora), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 60 * 60 * 24,
+    })
   }
 
   return response

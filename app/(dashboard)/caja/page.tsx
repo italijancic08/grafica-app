@@ -7,6 +7,7 @@ import FilaMovimientoCaja from './fila-movimiento-caja'
 import CierreMensualControl from './cierre-mensual'
 import ExportarExcel from './exportar-excel'
 import { esAdministrador } from '@/lib/auth/roles'
+import { inicioTurnoVigente, etiquetaTurno } from '@/lib/utils/turno'
 
 export default async function CajaPage({
   searchParams,
@@ -15,7 +16,9 @@ export default async function CajaPage({
 }) {
   const { mes } = await searchParams
   const administrador = await esAdministrador()
-  const mesFiltro = mes ?? mesActualArgentina()
+  // Los empleados solo ven el mes y el turno vigentes; el administrador ve todo el mes elegido.
+  const mesFiltro = administrador ? (mes ?? mesActualArgentina()) : mesActualArgentina()
+  const inicioTurno = inicioTurnoVigente()
   const [anioNum, mesNum] = mesFiltro.split('-').map(Number)
   const esMesActualOFuturo = mesFiltro >= mesActualArgentina()
   const esMesFuturo = mesFiltro > mesActualArgentina()
@@ -23,6 +26,11 @@ export default async function CajaPage({
   const { data: movimientos, error } = await listarMovimientosDelMes(mesFiltro)
   const { data: cierre } = await obtenerCierreDelMes(mesNum, anioNum)
   const bloqueado = (cierre?.cerrado ?? false) || esMesFuturo
+
+  // Historial visible: para empleados, solo lo cargado desde que empezó el turno vigente
+  const movimientosVisibles = administrador
+    ? movimientos
+    : movimientos?.filter((m) => new Date(m.fecha).getTime() >= new Date(inicioTurno).getTime())
 
   const totalIngresos = movimientos?.filter((m) => m.tipo === 'ingreso').reduce((acc, m) => acc + m.monto, 0) ?? 0
   const totalEgresos = movimientos?.filter((m) => m.tipo === 'egreso').reduce((acc, m) => acc + m.monto, 0) ?? 0
@@ -50,10 +58,12 @@ export default async function CajaPage({
               cajaFisica={cajaFisica}
             />
           )}
-          <SelectorMes mesActual={mesFiltro} />
+          {administrador && <SelectorMes mesActual={mesFiltro} />}
         </div>
       </div>
-      <p className="mb-6 text-sm text-gray-500">Caja de {nombreMesAnio(mesFiltro)}</p>
+      <p className="mb-6 text-sm text-gray-500">Caja de {nombreMesAnio(mesFiltro)}
+        {!administrador && ` · Historial: ${etiquetaTurno(inicioTurno)}`}
+      </p>
 
       <div className={`mb-6 grid grid-cols-1 gap-4 ${administrador ? 'sm:grid-cols-3' : 'sm:max-w-xs'}`}>
         {administrador && (
@@ -107,10 +117,10 @@ export default async function CajaPage({
             {error && (
               <tr><td colSpan={7} className="px-4 py-3 text-red-600">{error}</td></tr>
             )}
-            {movimientos?.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-3 text-gray-500">Sin movimientos en este mes.</td></tr>
+            {movimientosVisibles?.length === 0 && (
+              <tr><td colSpan={7} className="px-4 py-3 text-gray-500">{administrador ? 'Sin movimientos en este mes.' : 'Sin movimientos en este turno.'}</td></tr>
             )}
-            {movimientos?.map((m) => (
+            {movimientosVisibles?.map((m) => (
               <FilaMovimientoCaja key={m.id} movimiento={m} bloqueado={bloqueado} administrador={administrador} />
             ))}
           </tbody>
