@@ -21,7 +21,7 @@ export default function AccionesSolicitud({ id }: { id: string }) {
     setError(null)
     startTransition(async () => {
       const r = await resolverSolicitudRetiro(id, aprobar, motivo)
-      if (r?.error) setError(r.error)
+      if (r && 'error' in r) setError(r.error)
       else router.refresh()
     })
   }
