@@ -1,10 +1,11 @@
-import { listarInstaladoresActivos, listarTurnos } from '@/lib/services/trabajos'
+import { listarInstaladoresActivos, listarTrabajosSinTurno, listarTurnos } from '@/lib/services/trabajos'
 import GestorTurnos from './gestor-turnos'
 
 export default async function TurnosPage() {
-  const [resultadoTurnos, resultadoInstaladores] = await Promise.all([
+  const [resultadoTurnos, resultadoInstaladores, resultadoDisponibles] = await Promise.all([
     listarTurnos(),
     listarInstaladoresActivos(),
+    listarTrabajosSinTurno(),
   ])
 
   return (
@@ -18,7 +19,7 @@ export default async function TurnosPage() {
           No se pudieron cargar los turnos. Verificá que hayas ejecutado la migración 0023_turnos.sql. Detalle: {resultadoTurnos.error}
         </div>
       ) : (
-        <GestorTurnos turnos={resultadoTurnos.data ?? []} instaladores={resultadoInstaladores.data ?? []} />
+        <GestorTurnos turnos={resultadoTurnos.data ?? []} instaladores={resultadoInstaladores.data ?? []} trabajosDisponibles={resultadoDisponibles.data ?? []} />
       )}
     </div>
   )

@@ -7,6 +7,7 @@ import FilaMovimientoCaja from './fila-movimiento-caja'
 import CierreMensualControl from './cierre-mensual'
 import ExportarExcel from './exportar-excel'
 import { esAdministrador } from '@/lib/auth/roles'
+import { listarSolicitudesRecientes } from '@/lib/services/solicitudes-retiro'
 import { inicioTurnoVigente, etiquetaTurno } from '@/lib/utils/turno'
 
 export default async function CajaPage({
@@ -24,6 +25,7 @@ export default async function CajaPage({
   const esMesFuturo = mesFiltro > mesActualArgentina()
 
   const { data: movimientos, error } = await listarMovimientosDelMes(mesFiltro)
+  const solicitudesRetiro = await listarSolicitudesRecientes()
   const { data: cierre } = await obtenerCierreDelMes(mesNum, anioNum)
   const bloqueado = (cierre?.cerrado ?? false) || esMesFuturo
 
@@ -99,6 +101,22 @@ export default async function CajaPage({
       )}
 
       <FormularioMovimientoCaja bloqueado={bloqueado} administrador={administrador} />
+
+      {solicitudesRetiro.length > 0 && (
+        <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
+          <p className="mb-2 font-medium text-amber-900">Retiros de dinero esperando autorización</p>
+          <ul className="space-y-1 text-amber-900">
+            {solicitudesRetiro.map((s) => (
+              <li key={s.id}>
+                {formatearMoneda(s.monto)} · {s.concepto} · {s.solicitante_nombre} ·{' '}
+                {s.estado === 'PENDIENTE'
+                  ? 'pendiente'
+                  : `rechazado${s.motivo_rechazo ? `: ${s.motivo_rechazo}` : ''}`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="mt-6 overflow-hidden rounded-lg border border-gray-200">
         <table className="min-w-full divide-y divide-gray-200 text-sm">

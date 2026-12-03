@@ -717,7 +717,9 @@ export async function listarTurnos() {
 }
 
 // Estados propios del turno (independientes del estado del trabajo)
-const ESTADOS_DE_TURNO = ['PENDIENTE', 'CONFIRMADO', 'REALIZADO', 'CANCELADO']
+// Solo se eligen Pendiente y Confirmado: al finalizar o cancelar el trabajo,
+// el turno pasa solo a "Finalizados".
+const ESTADOS_DE_TURNO = ['PENDIENTE', 'CONFIRMADO']
 
 export async function actualizarTurno(input: {
   id: string
@@ -763,5 +765,92 @@ export async function actualizarTurno(input: {
   revalidatePath('/turnos')
   revalidatePath(`/trabajos/${input.trabajo_id}`)
 
+  return { success: true }
+}
+
+
+// "Eliminar" un instalador lo desactiva: deja de aparecer para asignar, pero los
+// turnos anteriores conservan su nombre.
+export async function eliminarInstalador(id: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return { error: 'Datos inválidos.' }
+  }
+  const supabase = await createClient()
+  const { error } = await supabase.from('instaladores').update({ activo: false }).eq('id', id)
+  if (error) return { error: error.message }
+  revalidatePath('/turnos')
+  revalidatePath('/trabajos/nuevo')
+  return { success: true }
+}
+
+// Trabajos en curso que todavía no tienen turno (para crear uno desde la sección Turnos)
+export async function listarTrabajosSinTurno() {
+  const supabase = await createClient()
+  const [{ data: trabajos, error }, { data: conTurno }] = await Promise.all([
+    supabase
+      .from('trabajos')
+      .select('id, numero, descripcion, clientes(nombre_razon_social), empresas_clientes(nombre)')
+      .in('estado_operativo', ['INGRESADO', 'EN_PRODUCCION', 'TERCERIZADO', 'TERMINADO', 'A_COORDINAR', 'TURNO_AGENDADO'])
+      .order('creado_en', { ascending: true })
+      .limit(300),
+    supabase.from('turnos').select('trabajo_id'),
+  ])
+  if (error) return { error: error.message }
+
+  const ocupados = new Set((conTurno ?? []).map((t) => t.trabajo_id))
+  const disponibles = (trabajos ?? [])
+    .filter((t) => !ocupados.has(t.id))
+    .map((t) => {
+      const cliente = Array.isArray(t.clientes) ? t.clientes[0] : t.clientes
+      const empresa = Array.isArray(t.empresas_clientes) ? t.empresas_clientes[0] : t.empresas_clientes
+      return {
+        id: t.id,
+        numero: t.numero as string,
+        descripcion: t.descripcion as string,
+        cliente: (cliente?.nombre_razon_social ?? empresa?.nombre ?? '') as string,
+      }
+    })
+  return { data: disponibles }
+}
+
+export async function crearTurno(input: {
+  trabajo_id: string
+  fecha: string
+  hora: string
+  instalador_id: string
+}) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  if (!uuid.test(input.trabajo_id)) return { error: 'Elegí un trabajo.' }
+  if (input.instalador_id && !uuid.test(input.instalador_id)) return { error: 'Instalador inválido.' }
+  if ((input.fecha && !input.hora) || (!input.fecha && input.hora)) {
+    return { error: 'Para asignar una fecha también tenés que indicar la hora, y viceversa.' }
+  }
+
+  const supabase = await createClient()
+
+  const { data: existente } = await supabase
+    .from('turnos').select('id').eq('trabajo_id', input.trabajo_id).maybeSingle()
+  if (existente) return { error: 'Ese trabajo ya tiene un turno.' }
+
+  const { error: errorTurno } = await supabase.from('turnos').insert({
+    trabajo_id: input.trabajo_id,
+    fecha: input.fecha || null,
+    hora: input.hora || null,
+    instalador_id: input.instalador_id || null,
+    estado: 'PENDIENTE',
+  })
+  if (errorTurno) return { error: `No se pudo crear el turno: ${errorTurno.message}` }
+
+  // Para que el turno aparezca en la lista, el trabajo pasa a "requiere turno"
+  const { error: errorTrabajo } = await supabase
+    .from('trabajos').update({ requiere_turno: true }).eq('id', input.trabajo_id)
+  if (errorTrabajo) {
+    await supabase.from('turnos').delete().eq('trabajo_id', input.trabajo_id)
+    return { error: `No se pudo crear el turno: ${errorTrabajo.message}` }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/turnos')
+  revalidatePath(`/trabajos/${input.trabajo_id}`)
   return { success: true }
 }

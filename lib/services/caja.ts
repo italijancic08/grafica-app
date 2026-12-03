@@ -12,6 +12,7 @@ import { revalidatePath } from 'next/cache'
 import { mesActualArgentina } from '@/lib/utils/formato'
 import { registrarAuditoria } from '@/lib/services/auditoria'
 import { errorSiNoEsAdministrador, esAdministrador } from '@/lib/auth/roles'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 function rangoDelMes(mes: string) {
   const [anio, mesNum] = mes.split('-').map(Number)
@@ -71,14 +72,15 @@ export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput)
     return { error: 'Ruta de comprobante inválida.' }
   }
 
-  if (parsed.data.tipo === 'egreso') {
-    // El RC es opcional: si falta, aparece una alerta en Notificaciones
-    // hasta que se adjunte (ver obtenerAlertas).
+  // Los rubros son los mismos para ingresos y salidas. Adelantos, Sueldos y
+  // Diferencia de caja solo los puede cargar un administrador.
+  // (El RC de las salidas es opcional: si falta, queda una alerta en Notificaciones.)
+  {
     const rubro = parsed.data.rubro as Rubro
     const rubroSoloAdmin = RUBROS_EGRESO_SOLO_ADMIN.includes(rubro)
 
     if (!RUBROS_EGRESO.includes(rubro) && !rubroSoloAdmin) {
-      return { error: 'Ese rubro no está disponible para una salida de dinero.' }
+      return { error: 'Ese rubro no está disponible. Elegí uno de la lista.' }
     }
 
     if (rubroSoloAdmin && !(await esAdministrador())) {
@@ -88,6 +90,41 @@ export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput)
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+
+  // Un retiro de dinero cargado por un empleado no entra a la caja hasta que
+  // lo autorice el administrador: queda como solicitud pendiente.
+  if (
+    parsed.data.tipo === 'egreso' &&
+    parsed.data.rubro === 'retiro_dinero' &&
+    user &&
+    !(await esAdministrador())
+  ) {
+    const { data: perfil } = await createAdminClient()
+      .from('usuarios')
+      .select('nombre')
+      .eq('id', user.id)
+      .single()
+
+    const { error: errorSolicitud } = await supabase.from('solicitudes_retiro').insert({
+      movimiento_id: parsed.data.id,
+      monto: parsed.data.monto,
+      concepto: parsed.data.concepto,
+      medio_pago: parsed.data.medio_pago,
+      rubro: parsed.data.rubro,
+      comprobante_url: parsed.data.comprobante_url,
+      solicitante_id: user.id,
+      solicitante_nombre: perfil?.nombre ?? 'Usuario',
+    })
+
+    if (errorSolicitud) {
+      console.error('[Caja] solicitud de retiro', errorSolicitud.message)
+      return { error: 'No se pudo enviar el pedido de retiro.' }
+    }
+
+    revalidatePath('/caja')
+    revalidatePath('/autorizaciones')
+    return { pendiente: true }
+  }
 
   const { data, error } = await supabase
     .from('caja_movimientos')

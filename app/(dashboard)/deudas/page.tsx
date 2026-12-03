@@ -1,12 +1,35 @@
 import Link from 'next/link'
 import { listarConDeuda } from '@/lib/services/trabajos'
-import { formatearMoneda, formatearFecha } from '@/lib/utils/formato'
-import { ETIQUETAS_ESTADO_OPERATIVO } from '@/lib/types/trabajo'
+import { formatearMoneda } from '@/lib/utils/formato'
 
 export default async function DeudasPage() {
   const { data: trabajos, error } = await listarConDeuda()
 
   const totalAdeudado = trabajos?.reduce((acc, t) => acc + t.saldo, 0) ?? 0
+
+  // Se agrupa por cliente (o por empresa, si el trabajo no tiene cliente propio)
+  const porCliente = new Map<string, {
+    href: string
+    nombre: string
+    telefono: string
+    trabajos: number
+    total: number
+  }>()
+  for (const t of trabajos ?? []) {
+    const esCliente = Boolean(t.cliente_id)
+    const clave = esCliente ? `c-${t.cliente_id}` : `e-${t.empresa_cliente_id}`
+    const actual = porCliente.get(clave) ?? {
+      href: esCliente ? `/clientes/${t.cliente_id}` : `/clientes/empresas/${t.empresa_cliente_id}`,
+      nombre: t.clientes?.nombre_razon_social ?? t.empresas_clientes?.nombre ?? 'Sin nombre',
+      telefono: t.clientes?.telefono ?? t.clientes?.whatsapp ?? t.empresas_clientes?.telefono ?? '—',
+      trabajos: 0,
+      total: 0,
+    }
+    actual.trabajos += 1
+    actual.total += t.saldo
+    porCliente.set(clave, actual)
+  }
+  const deudores = [...porCliente.values()].sort((a, b) => b.total - a.total)
 
   return (
     <div className="p-6">
@@ -15,7 +38,7 @@ export default async function DeudasPage() {
 
 <h1 className="text-xl font-semibold text-gray-900">Pendientes de pago</h1>
 <p className="text-sm text-gray-500">
-  Trabajos finalizados con saldo pendiente de pago.
+  Clientes con saldo pendiente. Entrá a cada uno para ver qué trabajos debe y cuánto de cada uno.
 </p>
 
         </div>
@@ -29,39 +52,27 @@ export default async function DeudasPage() {
         <table className="min-w-full divide-y divide-gray-200 text-sm">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Número</th>
               <th className="px-4 py-2 text-left font-medium text-gray-500">Cliente</th>
               <th className="px-4 py-2 text-left font-medium text-gray-500">Teléfono</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Estado</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Fecha de notificación</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Saldo pendiente</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">F. entrada</th>
+              <th className="px-4 py-2 text-left font-medium text-gray-500">Trabajos con deuda</th>
+              <th className="px-4 py-2 text-left font-medium text-gray-500">Total adeudado</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 bg-white">
             {error && (
-              <tr><td colSpan={7} className="px-4 py-3 text-red-600">{error}</td></tr>
+              <tr><td colSpan={4} className="px-4 py-3 text-red-600">{error}</td></tr>
             )}
-            {trabajos?.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-3 text-gray-500">No hay deudas pendientes. 🎉</td></tr>
+            {deudores.length === 0 && (
+              <tr><td colSpan={4} className="px-4 py-3 text-gray-500">No hay deudas pendientes. 🎉</td></tr>
             )}
-            {trabajos?.map((t) => (
-              <tr key={t.id} className="hover:bg-gray-50">
+            {deudores.map((d) => (
+              <tr key={d.href} className="hover:bg-gray-50">
                 <td className="px-4 py-2 font-medium">
-                  <Link href={`/trabajos/${t.id}`} className="hover:underline">{t.numero}</Link>
+                  <Link href={d.href} className="hover:underline">{d.nombre}</Link>
                 </td>
-                <td className="px-4 py-2">{t.clientes?.nombre_razon_social ?? t.empresas_clientes?.nombre}</td>
-                <td className="px-4 py-2">{t.clientes?.telefono ?? t.clientes?.whatsapp ?? t.empresas_clientes?.telefono ?? '—'}</td>
-                
-<td className="px-4 py-2">
-  <span className="text-sm font-medium text-orange-600">
-    {ETIQUETAS_ESTADO_OPERATIVO[t.estado_operativo as keyof typeof ETIQUETAS_ESTADO_OPERATIVO]}
-  </span>
-</td>
-
-                <td className="px-4 py-2">{formatearFecha(t.fecha_notificacion ?? t.fecha_retiro ?? null)}</td>
-                <td className="px-4 py-2 font-medium text-red-600">{formatearMoneda(t.saldo)}</td>
-                <td className="px-4 py-2">{formatearFecha(t.fecha_entrada)}</td>
+                <td className="px-4 py-2">{d.telefono}</td>
+                <td className="px-4 py-2">{d.trabajos}</td>
+                <td className="px-4 py-2 font-medium text-red-600">{formatearMoneda(d.total)}</td>
               </tr>
             ))}
           </tbody>

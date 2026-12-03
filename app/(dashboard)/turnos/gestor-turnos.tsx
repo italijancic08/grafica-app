@@ -6,9 +6,12 @@ import { useRouter } from 'next/navigation'
 import {
   actualizarTurno,
   crearInstalador,
+  crearTurno,
+  eliminarInstalador,
 } from '@/lib/services/trabajos'
 import type { EstadoOperativo } from '@/lib/types/trabajo'
-import { formatearMoneda } from '@/lib/utils/formato'
+import { formatearMoneda, formatearFecha } from '@/lib/utils/formato'
+import { turnoFinalizado } from '@/lib/utils/turno-archivado'
 
 type Instalador = {
   id: string
@@ -42,16 +45,18 @@ type Turno = {
 const ESTADOS_TURNO = [
   { valor: 'PENDIENTE', etiqueta: 'Pendiente' },
   { valor: 'CONFIRMADO', etiqueta: 'Confirmado' },
-  { valor: 'REALIZADO', etiqueta: 'Realizado' },
-  { valor: 'CANCELADO', etiqueta: 'Cancelado' },
 ]
+
+type TrabajoDisponible = { id: string; numero: string; descripcion: string; cliente: string }
 
 export default function GestorTurnos({
   turnos,
   instaladores,
+  trabajosDisponibles,
 }: {
   turnos: Turno[]
   instaladores: Instalador[]
+  trabajosDisponibles: TrabajoDisponible[]
 }) {
   const router = useRouter()
 
@@ -60,6 +65,13 @@ export default function GestorTurnos({
     useState(false)
   const [error, setError] = useState('')
   const [guardandoId, setGuardandoId] = useState('')
+  const [creandoTurno, setCreandoTurno] = useState(false)
+  const [pestana, setPestana] = useState<'activos' | 'finalizados'>('activos')
+
+  const turnosActivos = turnos.filter((t) => !turnoFinalizado(t.estado, t.trabajos.estado_operativo))
+  const turnosFinalizados = turnos
+    .filter((t) => turnoFinalizado(t.estado, t.trabajos.estado_operativo))
+    .sort((a, b) => `${b.fecha ?? ''}${b.hora ?? ''}`.localeCompare(`${a.fecha ?? ''}${a.hora ?? ''}`))
 
   async function agregarInstalador(
     e: React.FormEvent<HTMLFormElement>
@@ -82,6 +94,44 @@ export default function GestorTurnos({
       setError('No se pudo agregar el instalador.')
     } finally {
       setGuardandoInstalador(false)
+    }
+  }
+
+  async function quitarInstalador(instalador: Instalador) {
+    if (!window.confirm(`¿Eliminar a ${instalador.nombre}? Los turnos anteriores conservan su nombre.`)) return
+    setError('')
+    const resultado = await eliminarInstalador(instalador.id)
+    if (resultado.error) {
+      setError(resultado.error)
+      return
+    }
+    router.refresh()
+  }
+
+  async function agregarTurno(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError('')
+    setCreandoTurno(true)
+    const formulario = e.currentTarget
+    const form = new FormData(formulario)
+
+    try {
+      const resultado = await crearTurno({
+        trabajo_id: String(form.get('trabajo_id') ?? ''),
+        fecha: String(form.get('fecha') ?? ''),
+        hora: String(form.get('hora') ?? ''),
+        instalador_id: String(form.get('instalador_id') ?? ''),
+      })
+      if (resultado.error) {
+        setError(resultado.error)
+        return
+      }
+      formulario.reset()
+      router.refresh()
+    } catch {
+      setError('No se pudo crear el turno.')
+    } finally {
+      setCreandoTurno(false)
     }
   }
 
@@ -135,6 +185,14 @@ export default function GestorTurnos({
               className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700"
             >
               {instalador.nombre}
+              <button
+                type="button"
+                onClick={() => quitarInstalador(instalador)}
+                aria-label={`Eliminar a ${instalador.nombre}`}
+                className="ml-2 text-gray-400 hover:text-red-600"
+              >
+                ✕
+              </button>
             </span>
           ))}
 
@@ -167,6 +225,51 @@ export default function GestorTurnos({
         </form>
       </section>
 
+      {/* Nuevo turno */}
+      <section className="rounded-lg border border-gray-200 bg-white p-4">
+        <h2 className="mb-3 text-sm font-semibold text-gray-900">Nuevo turno</h2>
+        <form onSubmit={agregarTurno} className="grid gap-3 md:grid-cols-[2fr_1fr_1fr_1.2fr_auto] md:items-end">
+          <label className="text-xs text-gray-500">
+            Trabajo
+            <select name="trabajo_id" required defaultValue="" className="mt-1 w-full rounded-md border border-gray-300 px-2 py-2 text-sm text-gray-900">
+              <option value="" disabled>Elegí un trabajo…</option>
+              {trabajosDisponibles.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.numero} · {t.cliente || 'Sin cliente'} · {t.descripcion.slice(0, 40)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs text-gray-500">
+            Fecha
+            <input type="date" name="fecha" className="mt-1 w-full rounded-md border border-gray-300 px-2 py-2 text-sm text-gray-900" />
+          </label>
+          <label className="text-xs text-gray-500">
+            Hora
+            <input type="time" name="hora" className="mt-1 w-full rounded-md border border-gray-300 px-2 py-2 text-sm text-gray-900" />
+          </label>
+          <label className="text-xs text-gray-500">
+            Instalador
+            <select name="instalador_id" defaultValue="" className="mt-1 w-full rounded-md border border-gray-300 px-2 py-2 text-sm text-gray-900">
+              <option value="">Sin asignar</option>
+              {instaladores.map((i) => (
+                <option key={i.id} value={i.id}>{i.nombre}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            disabled={creandoTurno || trabajosDisponibles.length === 0}
+            className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+          >
+            {creandoTurno ? 'Creando…' : 'Crear turno'}
+          </button>
+        </form>
+        {trabajosDisponibles.length === 0 && (
+          <p className="mt-2 text-xs text-gray-500">No hay trabajos en curso sin turno.</p>
+        )}
+      </section>
+
       {error && (
         <div
           role="alert"
@@ -178,21 +281,55 @@ export default function GestorTurnos({
 
       {/* Listado de turnos */}
       <section className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-        <div className="border-b border-gray-200 px-4 py-3">
-          <h2 className="text-sm font-semibold text-gray-900">
-            Turnos
-          </h2>
+        <div className="flex gap-2 border-b border-gray-200 px-4 py-3">
+          {([
+            ['activos', `Activos (${turnosActivos.length})`],
+            ['finalizados', `Finalizados (${turnosFinalizados.length})`],
+          ] as const).map(([clave, etiqueta]) => (
+            <button
+              key={clave}
+              type="button"
+              onClick={() => setPestana(clave)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                pestana === clave ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              {etiqueta}
+            </button>
+          ))}
         </div>
 
-        {turnos.length === 0 ? (
+        {pestana === 'finalizados' ? (
+          turnosFinalizados.length === 0 ? (
+            <p className="p-6 text-sm text-gray-500">Todavía no hay turnos finalizados.</p>
+          ) : (
+            <div className="divide-y divide-gray-200">
+              {turnosFinalizados.map((turno) => (
+                <div key={turno.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 p-4 text-sm">
+                  <Link href={`/trabajos/${turno.trabajos.id}`} className="font-semibold text-gray-900 hover:underline">
+                    {turno.trabajos.numero}
+                  </Link>
+                  <span className="text-gray-700">{turno.trabajos.clientes?.nombre_razon_social ?? 'Cliente sin nombre'}</span>
+                  <span className="text-gray-500">{turno.trabajos.descripcion}</span>
+                  <span className="text-gray-500">
+                    {turno.fecha ? `${formatearFecha(turno.fecha)}${turno.hora ? ` ${turno.hora.slice(0, 5)}` : ''}` : 'Sin fecha'}
+                  </span>
+                  <span className="text-gray-500">{turno.instaladores?.nombre ?? 'Sin instalador'}</span>
+                  {turno.trabajos.estado_operativo === 'CANCELADO' && (
+                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Cancelado</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )
+        ) : turnosActivos.length === 0 ? (
           <p className="p-6 text-sm text-gray-500">
-            No hay turnos aceptados. Los presupuestos marcados
-            como trabajos con turno aparecerán acá cuando sean
-            aceptados.
+            No hay turnos activos. Creá uno arriba, o aparecerán acá los presupuestos
+            marcados como trabajos con turno cuando sean aceptados.
           </p>
         ) : (
           <div className="divide-y divide-gray-200">
-            {turnos.map((turno) => (
+            {turnosActivos.map((turno) => (
               <form
                 key={turno.id}
                 onSubmit={(e) => guardarTurno(e, turno)}
@@ -319,9 +456,8 @@ export default function GestorTurnos({
       </section>
 
       <p className="text-xs text-gray-500">
-        El estado del turno es independiente del estado del
-        trabajo: el trabajo sigue su curso (En producción,
-        Finalizado, etc.) desde su propia ficha.
+        El turno se marca Pendiente o Confirmado. Cuando el trabajo se finaliza o se
+        cancela desde su ficha, el turno pasa solo a Finalizados.
       </p>
     </div>
   )

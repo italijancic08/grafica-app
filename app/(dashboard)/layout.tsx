@@ -5,6 +5,8 @@ import AlertaTercerizaciones from './alerta-tercerizaciones'
 import GuardiaInactividad from './guardia-inactividad'
 import MensajesPendientes from './mensajes-pendientes'
 import { listarMensajesPendientes } from '@/lib/services/mensajes'
+import { contarSolicitudesPendientes } from '@/lib/services/solicitudes-retiro'
+import Link from 'next/link'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -33,6 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     tercerizacionesEnCurso = count ?? 0
   }
 
+  const retirosPendientes = user ? await contarSolicitudesPendientes() : 0
   const mensajesPendientes = user ? await listarMensajesPendientes() : []
 
   return (
@@ -45,6 +48,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <main className="min-w-0 flex-1 pt-14 md:pt-0">
         {tercerizacionesEnCurso > 0 && (
           <AlertaTercerizaciones cantidad={tercerizacionesEnCurso} />
+        )}
+        {retirosPendientes > 0 && (
+          <Link
+            href="/autorizaciones"
+            className="block border-b border-red-300 bg-red-100 px-4 py-2.5 text-sm text-red-900 hover:bg-red-200"
+          >
+            <span className="font-bold">AUTORIZACIONES PENDIENTES:</span>{' '}
+            {retirosPendientes} {retirosPendientes === 1 ? 'retiro de dinero espera' : 'retiros de dinero esperan'} tu aprobación.
+          </Link>
         )}
         {children}
       </main>

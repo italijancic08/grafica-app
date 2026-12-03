@@ -10,7 +10,6 @@ import {
   ETIQUETAS_RUBRO_EGRESO,
   RUBROS_EGRESO,
   RUBROS_EGRESO_SOLO_ADMIN,
-  RUBROS_NUEVOS_SOLO_EGRESO,
   type Rubro,
   type TipoMovimientoCaja,
 } from '@/lib/types/caja'
@@ -42,16 +41,12 @@ export default function FormularioMovimientoCaja({
   const totalMixto = (Number(montoEfectivo) || 0) + (Number(montoTransferencia) || 0)
   const mostrarComprobante = esEgreso || medioPago === 'transferencia' || esMixto
 
-  // Rubros disponibles: las salidas tienen una lista propia; los ingresos
-  // conservan la lista de siempre (sin los rubros nuevos de gastos).
-  const opcionesRubro: [string, string][] = esEgreso
-    ? [...RUBROS_EGRESO, ...(administrador ? RUBROS_EGRESO_SOLO_ADMIN : [])].map((r) => [
-        r,
-        ETIQUETAS_RUBRO_EGRESO[r] ?? ETIQUETAS_RUBRO[r],
-      ])
-    : Object.entries(ETIQUETAS_RUBRO).filter(
-        ([valor]) => !RUBROS_NUEVOS_SOLO_EGRESO.includes(valor as Rubro)
-      )
+  // Rubros disponibles: la misma lista para ingresos y salidas.
+  // Adelantos, Sueldos y Diferencia de caja solo los ve el administrador.
+  const opcionesRubro: [string, string][] = [
+    ...RUBROS_EGRESO,
+    ...(administrador ? RUBROS_EGRESO_SOLO_ADMIN : []),
+  ].map((r) => [r, ETIQUETAS_RUBRO_EGRESO[r] ?? ETIQUETAS_RUBRO[r]])
 
   function alCambiarTipo(nuevoTipo: TipoMovimientoCaja) {
     setTipo(nuevoTipo)

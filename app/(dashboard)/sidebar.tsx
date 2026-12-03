@@ -23,6 +23,7 @@ import {
   LogOut,
   Bell,
   MessageSquare,
+  ShieldCheck,
   Menu,
   X,
 } from 'lucide-react'
@@ -44,6 +45,7 @@ const NAV_COMPARTIDA = [
 ]
 
 const NAV_ADMINISTRADOR = [
+  { nombre: 'Autorizaciones', href: '/autorizaciones', icono: ShieldCheck },
   { nombre: 'Usuarios', href: '/usuarios', icono: Users },
   { nombre: 'Paga', href: '/paga', icono: WalletCards },
   { nombre: 'Reportes', href: '/reportes', icono: BarChart3 },

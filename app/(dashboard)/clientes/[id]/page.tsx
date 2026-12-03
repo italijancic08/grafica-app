@@ -35,6 +35,8 @@ export default async function FichaClientePage({
   const saldoTotal =
     Math.round(trabajosAceptados.reduce((acc, t) => acc + t.saldo, 0) * 100) / 100
 
+  const trabajosConDeuda = trabajosAceptados.filter((t) => t.saldo > 0)
+
   return (
     <div className="p-6">
       <div className="mb-1 flex items-center justify-between gap-4">
@@ -88,6 +90,27 @@ export default async function FichaClientePage({
           </div>
         )}
       </div>
+
+      {trabajosConDeuda.length > 0 && (
+        <>
+          <h2 className="mb-3 text-sm font-semibold text-gray-900">Trabajos que debe</h2>
+          <div className="mb-6 overflow-hidden rounded-lg border border-red-200">
+            <table className="min-w-full divide-y divide-red-100 text-sm">
+              <tbody className="divide-y divide-red-100 bg-white">
+                {trabajosConDeuda.map((t) => (
+                  <tr key={t.id} className="hover:bg-red-50">
+                    <td className="px-4 py-2 font-medium">
+                      <Link href={`/trabajos/${t.id}`} className="hover:underline">{t.numero}</Link>
+                    </td>
+                    <td className="px-4 py-2">{t.descripcion}</td>
+                    <td className="px-4 py-2 text-right font-medium text-red-600">{formatearMoneda(t.saldo)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <h2 className="mb-3 text-sm font-semibold text-gray-900">Trabajos</h2>
       <div className="overflow-hidden rounded-lg border border-gray-200">

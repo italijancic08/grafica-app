@@ -22,6 +22,7 @@ import {
 import { obtenerResumenDashboard } from '@/lib/services/dashboard'
 import { obtenerUmbralCajaBaja } from '@/lib/services/configuracion'
 import { listarTrabajos, listarTurnos } from '@/lib/services/trabajos'
+import { turnoFinalizado } from '@/lib/utils/turno-archivado'
 import { esAdministrador } from '@/lib/auth/roles'
 
 import {
@@ -140,12 +141,7 @@ export default async function DashboardPage() {
         .filter((turno) => {
           if (!turno.fecha || !turno.hora) return false
 
-          if (
-            turno.estado === 'CANCELADO' ||
-            turno.trabajos.estado_operativo === 'CANCELADO' ||
-            turno.trabajos.estado_operativo === 'RETIRADO' ||
-            turno.trabajos.estado_operativo === 'RECHAZADO'
-          ) {
+          if (turnoFinalizado(turno.estado, turno.trabajos.estado_operativo)) {
             return false
           }
 
