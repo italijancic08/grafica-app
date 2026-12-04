@@ -151,7 +151,7 @@ export default function CategoriasVehiculos({ iniciales, administrador, error }:
             className={`scroll-mt-14 rounded-xl border bg-white p-4 transition-all duration-300 ${categoriaActiva === c.numero ? 'border-slate-800 shadow-md' : 'border-slate-200 hover:shadow-sm'}`}
           >
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className={`flex h-11 min-w-11 items-center justify-center rounded-xl bg-navy-900 px-3 text-xl font-semibold text-white transition-transform duration-300 ${categoriaActiva === c.numero ?  transition-colors'scale-110' : 'scale-100'}`} >
+              <span className={`flex h-11 min-w-11 items-center justify-center rounded-xl bg-navy-900 px-3 text-xl font-semibold text-white transition-transform duration-300 ${categoriaActiva === c.numero ? 'scale-110' : 'scale-100'}`} >
                 {c.numero}
               </span>
 
