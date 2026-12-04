@@ -6,6 +6,7 @@ import {
   ficharSalida,
   obtenerFichajeAbierto,
 } from '@/lib/services/fichaje'
+import DialogoControlCaja from './dialogo-control-caja'
 
 export default function PanelFichaje() {
   const [abierto, setAbierto] =
@@ -22,6 +23,9 @@ export default function PanelFichaje() {
 
   const [mensaje, setMensaje] =
     useState<string | null>(null)
+
+  const [dialogo, setDialogo] =
+    useState<'entrada' | 'salida' | null>(null)
 
   async function cargarEstado() {
     const resultado =
@@ -40,14 +44,14 @@ export default function PanelFichaje() {
     cargarEstado()
   }, [])
 
-  async function entrada() {
+  async function entrada(coincide: boolean) {
     setProcesando(true)
     setError(null)
     setMensaje(null)
 
     try {
       const resultado =
-        await ficharEntrada()
+        await ficharEntrada({ cajaCoincide: coincide })
 
       if (resultado.error) {
         setError(resultado.error)
@@ -55,7 +59,9 @@ export default function PanelFichaje() {
       }
 
       setMensaje(
-        'Entrada registrada correctamente.'
+        'Entrada registrada correctamente.' +
+          (resultado.sujetoAAuditoria ? ' Fichaje fuera de horario: sujeto a auditoría.' : '') +
+          (resultado.cajaPendiente ? ' La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.' : '')
       )
 
       await cargarEstado()
@@ -64,14 +70,14 @@ export default function PanelFichaje() {
     }
   }
 
-  async function salida() {
+  async function salida(coincide: boolean) {
     setProcesando(true)
     setError(null)
     setMensaje(null)
 
     try {
       const resultado =
-        await ficharSalida()
+        await ficharSalida({ cajaCoincide: coincide })
 
       if (resultado.error) {
         setError(resultado.error)
@@ -79,7 +85,8 @@ export default function PanelFichaje() {
       }
 
       setMensaje(
-        'Salida registrada correctamente.'
+        'Salida registrada correctamente.' +
+          (resultado.cajaPendiente ? ' La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.' : '')
       )
 
       await cargarEstado()
@@ -136,7 +143,7 @@ export default function PanelFichaje() {
           {!abierto ? (
             <button
               type="button"
-              onClick={entrada}
+              onClick={() => setDialogo('entrada')}
               disabled={procesando}
               className="rounded-md bg-green-600 px-6 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
             >
@@ -147,7 +154,7 @@ export default function PanelFichaje() {
           ) : (
             <button
               type="button"
-              onClick={salida}
+              onClick={() => setDialogo('salida')}
               disabled={procesando}
               className="rounded-md bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
             >
@@ -158,6 +165,20 @@ export default function PanelFichaje() {
           )}
         </div>
       </div>
+
+      {dialogo && (
+        <DialogoControlCaja
+          momento={dialogo}
+          procesando={procesando}
+          onResponder={async (coincide) => {
+            const cual = dialogo
+            setDialogo(null)
+            if (cual === 'entrada') await entrada(coincide)
+            else await salida(coincide)
+          }}
+          onCancelar={() => setDialogo(null)}
+        />
+      )}
 
       {mensaje && (
         <p className="mt-4 text-sm text-green-600">

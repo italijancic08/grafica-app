@@ -13,7 +13,7 @@ export default async function FichajePage() {
   return (
     <div className="p-6">
       <h1 className="text-xl font-semibold text-gray-900">
-        Fichaje
+        Fichaje de entrada y salida de personal
       </h1>
 
       <p className="mt-1 text-sm text-gray-500">

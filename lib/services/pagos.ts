@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { registrarAuditoria } from '@/lib/services/auditoria'
 import { errorSiNoEsAdministrador } from '@/lib/auth/roles'
 import { formatearMoneda } from '@/lib/utils/formato'
+import { errorSiCajaInhabilitada } from '@/lib/services/control-caja'
 
 export async function listarPagosDeTrabajo(trabajoId: string) {
   const supabase = await createClient()
@@ -21,6 +22,9 @@ export async function listarPagosDeTrabajo(trabajoId: string) {
 }
 
 export async function registrarPago(input: PagoInput) {
+  const cajaBloqueada = await errorSiCajaInhabilitada()
+  if (cajaBloqueada) return { error: cajaBloqueada.error }
+
   const parsed = pagoSchema.safeParse(input)
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message }
@@ -75,6 +79,9 @@ export async function registrarPagoMixto(input: {
   importe_transferencia: number
   observacion?: string
 }) {
+  const cajaBloqueada = await errorSiCajaInhabilitada()
+  if (cajaBloqueada) return { error: cajaBloqueada.error }
+
   const efectivo = Number(input.importe_efectivo)
   const transferencia = Number(input.importe_transferencia)
 

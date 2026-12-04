@@ -771,7 +771,7 @@ export async function actualizarTurno(input: {
 
 // "Eliminar" un instalador lo desactiva: deja de aparecer para asignar, pero los
 // turnos anteriores conservan su nombre.
-export async function eliminarInstalador(id: string) {
+export async function eliminarInstalador(id: string): Promise<{ error?: string; success?: boolean }> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
     return { error: 'Datos inválidos.' }
   }

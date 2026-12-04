@@ -6,6 +6,12 @@ const COOKIE_ACTIVIDAD = 'ultima_actividad'
 const LIMITE_INACTIVIDAD_MS = 60 * 60 * 1000
 
 export async function middleware(request: NextRequest) {
+  // Las tareas programadas (/api/cron/*) no tienen sesión de usuario: cada ruta
+  // se protege con su propio secreto (CRON_SECRET), así que no se redirigen al login.
+  if (request.nextUrl.pathname.startsWith('/api/cron/')) {
+    return NextResponse.next()
+  }
+
   let response = NextResponse.next({
     request,
   })

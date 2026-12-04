@@ -17,15 +17,19 @@ export async function listarSolicitudesPendientes() {
   return { data }
 }
 
-// Cantidad de pendientes, para el aviso del administrador. 0 si no es administrador.
+// Cantidad de pedidos que esperan al administrador (retiros, fichajes fuera de horario
+// y cajas inhabilitadas), para el aviso de arriba. 0 si no es administrador.
 export async function contarSolicitudesPendientes(): Promise<number> {
   if (!(await esAdministrador())) return 0
   const supabase = await createClient()
-  const { count } = await supabase
-    .from('solicitudes_retiro')
-    .select('id', { count: 'exact', head: true })
-    .eq('estado', 'PENDIENTE')
-  return count ?? 0
+  const contar = (tabla: string, estado = 'PENDIENTE') =>
+    supabase.from(tabla).select('id', { count: 'exact', head: true }).eq('estado', estado)
+  const [retiros, fichajes, cajas] = await Promise.all([
+    contar('solicitudes_retiro'),
+    contar('solicitudes_fichaje_extra'),
+    contar('controles_caja'),
+  ])
+  return (retiros.count ?? 0) + (fichajes.count ?? 0) + (cajas.count ?? 0)
 }
 
 // Últimas solicitudes ya resueltas o pendientes, para que el empleado vea cómo van las suyas.
@@ -39,7 +43,7 @@ export async function listarSolicitudesRecientes() {
   return (data ?? []).filter((s) => s.estado !== 'APROBADA')
 }
 
-export async function resolverSolicitudRetiro(id: string, aprobar: boolean, motivo?: string) {
+export async function resolverSolicitudRetiro(id: string, aprobar: boolean, motivo?: string): Promise<{ error?: string; success?: boolean }> {
   const sinPermiso = await errorSiNoEsAdministrador('Solo un administrador puede autorizar retiros.')
   if (sinPermiso) return sinPermiso
 

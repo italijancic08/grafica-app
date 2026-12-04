@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { proximoInicioTurno } from '@/lib/utils/turno'
+import { TOLERANCIA_MIN } from '@/lib/utils/horario-fichaje'
 
 const MAX_CARACTERES = 500
 const VIGENCIA_MS = 24 * 60 * 60 * 1000 // se muestra hasta 24 hs después de que empieza el turno
@@ -25,7 +26,11 @@ export async function enviarMensajeInterno(texto: string) {
     .eq('id', user.id)
     .single()
 
-  const visibleDesde = proximoInicioTurno()
+  // El mensaje se muestra desde que se puede fichar el turno siguiente (con la
+  // tolerancia), así lo ve quien ficha unos minutos antes de la hora.
+  const visibleDesde = new Date(
+    new Date(proximoInicioTurno()).getTime() - TOLERANCIA_MIN * 60 * 1000
+  ).toISOString()
   const venceEn = new Date(new Date(visibleDesde).getTime() + VIGENCIA_MS).toISOString()
 
   const { error } = await supabase.from('mensajes_internos').insert({
@@ -67,7 +72,7 @@ export async function listarMensajesPendientes() {
   return (mensajes ?? []).filter((m) => !yaLeidos.has(m.id))
 }
 
-export async function marcarMensajesLeidos(ids: string[]) {
+export async function marcarMensajesLeidos(ids: string[]): Promise<{ error?: string; success?: boolean }> {
   if (!ids.length) return { success: true }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

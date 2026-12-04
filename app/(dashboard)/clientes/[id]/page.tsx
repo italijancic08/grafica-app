@@ -4,6 +4,7 @@ import { obtenerCliente, obtenerTrabajosDeCliente } from '@/lib/services/cliente
 import { listarEmpresasClientes } from '@/lib/services/empresas-clientes'
 import FormularioEditarCliente from '../formulario-editar-cliente'
 import AutorizacionGratuitos from '../autorizacion-gratuitos'
+import BotonEliminarCliente from '../boton-eliminar-cliente'
 import { esAdministrador } from '@/lib/auth/roles'
 import { ETIQUETAS_ESTADO_OPERATIVO } from '@/lib/types/trabajo'
 import { formatearFecha } from '@/lib/utils/formato'
@@ -41,7 +42,10 @@ export default async function FichaClientePage({
     <div className="p-6">
       <div className="mb-1 flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold text-gray-900">{cliente.nombre_razon_social}</h1>
-        <FormularioEditarCliente cliente={cliente} empresas={empresas ?? []} />
+        <div className="flex items-start gap-3">
+          <FormularioEditarCliente cliente={cliente} empresas={empresas ?? []} />
+          {administrador && <BotonEliminarCliente id={cliente.id} nombre={cliente.nombre_razon_social} />}
+        </div>
       </div>
       <p className="mb-1 text-sm text-gray-500">
         {cliente.telefono ?? 'Sin teléfono'} {cliente.email ? `· ${cliente.email}` : ''}

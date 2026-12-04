@@ -13,6 +13,7 @@ import { mesActualArgentina } from '@/lib/utils/formato'
 import { registrarAuditoria } from '@/lib/services/auditoria'
 import { errorSiNoEsAdministrador, esAdministrador } from '@/lib/auth/roles'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { errorSiCajaInhabilitada } from '@/lib/services/control-caja'
 
 function rangoDelMes(mes: string) {
   const [anio, mesNum] = mes.split('-').map(Number)
@@ -55,6 +56,9 @@ export async function listarMesesConMovimientos() {
 }
 
 export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput) {
+  const cajaBloqueada = await errorSiCajaInhabilitada()
+  if (cajaBloqueada) return { error: cajaBloqueada.error }
+
   const parsed = movimientoCajaNuevoSchema.safeParse(input)
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message }

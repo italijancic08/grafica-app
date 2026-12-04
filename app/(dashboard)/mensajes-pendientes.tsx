@@ -18,7 +18,7 @@ export default function MensajesPendientes({ mensajes }: { mensajes: Mensaje[] }
     setError(null)
     startTransition(async () => {
       const r = await marcarMensajesLeidos(mensajes.map((m) => m.id))
-      if (r?.error) setError(r.error)
+      if (r.error) setError(r.error)
       else setVisible(false)
     })
   }

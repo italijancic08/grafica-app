@@ -7,6 +7,9 @@ import MensajesPendientes from './mensajes-pendientes'
 import { listarMensajesPendientes } from '@/lib/services/mensajes'
 import { contarSolicitudesPendientes } from '@/lib/services/solicitudes-retiro'
 import Link from 'next/link'
+import PantallaFichaje from './pantalla-fichaje'
+import { obtenerEstadoFichaje } from '@/lib/services/fichaje'
+import { cajaInhabilitada } from '@/lib/services/control-caja'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -25,6 +28,20 @@ export default async function DashboardLayout({ children }: { children: React.Re
     perfil = data
   }
 
+  // Los empleados necesitan fichar la entrada para usar el sistema.
+  // Los administradores no tienen esta restricción.
+  if (user && perfil && perfil.rol !== 'administrador') {
+    const estadoFichaje = await obtenerEstadoFichaje()
+    if (!('error' in estadoFichaje) && !estadoFichaje.abierto) {
+      return (
+        <>
+          <GuardiaInactividad />
+          <PantallaFichaje estado={estadoFichaje} />
+        </>
+      )
+    }
+  }
+
   // Trabajos tercerizados que todavía no volvieron (para el aviso de arriba)
   let tercerizacionesEnCurso = 0
   if (user) {
@@ -35,6 +52,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     tercerizacionesEnCurso = count ?? 0
   }
 
+  const cajaBloqueada = user && perfil?.rol !== 'administrador' ? await cajaInhabilitada() : false
   const retirosPendientes = user ? await contarSolicitudesPendientes() : 0
   const mensajesPendientes = user ? await listarMensajesPendientes() : []
 
@@ -49,13 +67,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {tercerizacionesEnCurso > 0 && (
           <AlertaTercerizaciones cantidad={tercerizacionesEnCurso} />
         )}
+        {cajaBloqueada && (
+          <div className="border-b border-red-300 bg-red-600 px-4 py-2.5 text-sm font-semibold text-white">
+            CAJA INHABILITADA: el control de caja no coincidió. No se puede cargar dinero hasta que un administrador lo autorice.
+          </div>
+        )}
         {retirosPendientes > 0 && (
           <Link
             href="/autorizaciones"
             className="block border-b border-red-300 bg-red-100 px-4 py-2.5 text-sm text-red-900 hover:bg-red-200"
           >
             <span className="font-bold">AUTORIZACIONES PENDIENTES:</span>{' '}
-            {retirosPendientes} {retirosPendientes === 1 ? 'retiro de dinero espera' : 'retiros de dinero esperan'} tu aprobación.
+            {retirosPendientes} {retirosPendientes === 1 ? 'pedido espera' : 'pedidos esperan'} tu aprobación.
           </Link>
         )}
         {children}

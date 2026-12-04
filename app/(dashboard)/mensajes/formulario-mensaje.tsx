@@ -14,7 +14,7 @@ export default function FormularioMensaje() {
     setOk(null)
     startTransition(async () => {
       const r = await enviarMensajeInterno(texto)
-      if (r?.error) {
+      if (r.error) {
         setError(r.error)
         return
       }

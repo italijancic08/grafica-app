@@ -31,6 +31,7 @@ import {
 import { cerrarSesion } from '@/lib/services/auth'
 
 const NAV_COMPARTIDA = [
+  { nombre: 'Fichaje de personal', href: '/fichaje', icono: Clock3 },
   { nombre: 'Panel', href: '/', icono: LayoutDashboard },
   { nombre: 'Trabajos', href: '/trabajos', icono: ClipboardList },
   { nombre: 'Clientes', href: '/clientes', icono: Users },
@@ -38,7 +39,6 @@ const NAV_COMPARTIDA = [
   { nombre: 'Turnos', href: '/turnos', icono: CalendarDays },
   { nombre: 'Pendientes de pago', href: '/deudas', icono: Wallet },
   { nombre: 'Caja', href: '/caja', icono: Banknote },
-  { nombre: 'Fichaje', href: '/fichaje', icono: Clock3 },
   { nombre: 'Mensajes', href: '/mensajes', icono: MessageSquare },
   { nombre: 'Tercerizaciones', href: '/tercerizados', icono: Truck },
   { nombre: 'Recibos', href: '/facturas', icono: Receipt },

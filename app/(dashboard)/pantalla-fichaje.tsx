@@ -1,0 +1,201 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import {
+  descartarAvisoCorte,
+  ficharEntrada,
+  solicitarFichajeFueraDeHorario,
+} from '@/lib/services/fichaje'
+import { cerrarSesion } from '@/lib/services/auth'
+import DialogoControlCaja from './fichaje/dialogo-control-caja'
+
+type Estado = {
+  usuario: { nombre: string }
+  avisoCorte: { id: string; salida: string } | null
+  solicitud: { estado: 'PENDIENTE' | 'APROBADA'; motivo: string } | null
+  turnoActual: { etiqueta: string; fin: string } | null
+  cajaBloqueada: boolean
+}
+
+function hora(iso: string) {
+  return new Date(iso).toLocaleTimeString('es-AR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Argentina/Buenos_Aires',
+  })
+}
+
+// Pantalla exclusiva para empleados: sin fichaje de entrada no se puede usar el sistema.
+export default function PantallaFichaje({ estado }: { estado: Estado }) {
+  const router = useRouter()
+  const [dialogo, setDialogo] = useState(false)
+  const [procesando, setProcesando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [aviso, setAviso] = useState(estado.avisoCorte)
+  const [pidiendo, setPidiendo] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  const [resultado, setResultado] = useState<{ auditoria: boolean; caja: boolean } | null>(null)
+
+  async function entrada(coincide: boolean) {
+    setProcesando(true)
+    setError(null)
+    try {
+      const r = await ficharEntrada({ cajaCoincide: coincide })
+      setDialogo(false)
+      if (r.error) {
+        setError(r.error)
+        return
+      }
+      if (r.sujetoAAuditoria || r.cajaPendiente) {
+        setResultado({ auditoria: Boolean(r.sujetoAAuditoria), caja: Boolean(r.cajaPendiente) })
+      } else {
+        router.refresh()
+      }
+    } finally {
+      setProcesando(false)
+    }
+  }
+
+  async function pedirAutorizacion() {
+    setProcesando(true)
+    setError(null)
+    try {
+      const r = await solicitarFichajeFueraDeHorario(motivo)
+      if (r.error) setError(r.error)
+      else router.refresh()
+    } finally {
+      setProcesando(false)
+    }
+  }
+
+  async function entendiAviso() {
+    await descartarAvisoCorte()
+    setAviso(null)
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
+      <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <h1 className="text-xl font-semibold text-gray-900">Fichaje de entrada y salida de personal</h1>
+        <p className="mt-1 text-sm text-gray-500">Hola, {estado.usuario.nombre}.</p>
+
+        {aviso && (
+          <div className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="font-semibold">Tu fichaje se cortó automáticamente a las {hora(aviso.salida)}.</p>
+            <button type="button" onClick={entendiAviso} className="mt-2 text-xs font-medium underline">
+              Entendido
+            </button>
+          </div>
+        )}
+
+        {resultado ? (
+          <div className="mt-5 space-y-3">
+            {resultado.auditoria && (
+              <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+                Fichaje fuera de horario: sujeto a auditoría.
+              </p>
+            )}
+            {resultado.caja && (
+              <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+                La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800"
+            >
+              Continuar
+            </button>
+          </div>
+        ) : estado.solicitud?.estado === 'PENDIENTE' ? (
+          <p className="mt-5 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+            Tu pedido para fichar fuera de horario está esperando la autorización de un administrador.
+            Cuando lo apruebe, volvé a entrar a esta pantalla.
+          </p>
+        ) : estado.turnoActual || estado.solicitud?.estado === 'APROBADA' ? (
+          <div className="mt-5">
+            {estado.solicitud?.estado === 'APROBADA' && !estado.turnoActual && (
+              <p className="mb-3 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+                Un administrador autorizó tu fichaje fuera de horario. Quedará sujeto a auditoría y no se corta
+                automáticamente.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => setDialogo(true)}
+              disabled={procesando}
+              className="w-full rounded-md bg-green-600 px-4 py-4 text-base font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            >
+              Marcar entrada
+            </button>
+            {estado.turnoActual && (
+              <p className="mt-2 text-xs text-gray-500">
+                Turno {estado.turnoActual.etiqueta}: el fichaje se corta solo a las {hora(estado.turnoActual.fin)}.
+              </p>
+            )}
+          </div>
+        ) : pidiendo ? (
+          <div className="mt-5">
+            <label className="block text-sm font-medium text-gray-700">
+              Motivo por el cual necesitás fichar fuera de horario
+            </label>
+            <textarea
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              maxLength={300}
+              rows={3}
+              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            />
+            <p className="mt-1 text-xs text-gray-500">Un administrador tiene que autorizarlo. Queda sujeto a auditoría.</p>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={pedirAutorizacion}
+                disabled={procesando || motivo.trim().length < 5}
+                className="flex-1 rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {procesando ? 'Enviando…' : 'Enviar pedido'}
+              </button>
+              <button type="button" onClick={() => setPidiendo(false)} className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700">
+                Volver
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-5">
+            <p className="text-sm text-gray-700">
+              Estás fuera del horario de fichaje (9 a 12 y 17 a 20, de lunes a viernes). Para usar el sistema
+              hace falta que un administrador lo autorice.
+            </p>
+            <button
+              type="button"
+              onClick={() => setPidiendo(true)}
+              className="mt-3 w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800"
+            >
+              Fichar fuera de horario
+            </button>
+          </div>
+        )}
+
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+
+        <form action={cerrarSesion} className="mt-6 border-t border-gray-100 pt-4 text-center">
+          <button type="submit" className="text-sm text-gray-500 hover:text-gray-700">
+            Cerrar sesión
+          </button>
+        </form>
+      </div>
+
+      {dialogo && (
+        <DialogoControlCaja
+          momento="entrada"
+          procesando={procesando}
+          onResponder={entrada}
+          onCancelar={() => setDialogo(false)}
+        />
+      )}
+    </div>
+  )
+}

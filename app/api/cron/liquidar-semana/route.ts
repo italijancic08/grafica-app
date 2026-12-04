@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import {
   generarLiquidacionSemanaAnterior,
 } from '@/lib/services/liquidaciones'
+import { cerrarFichajesVencidos } from '@/lib/services/fichaje'
 
 export async function GET(
   request: NextRequest
@@ -27,6 +28,9 @@ export async function GET(
   }
 
   try {
+    // Se cierran los fichajes que quedaron abiertos pasada su hora de corte
+    await cerrarFichajesVencidos()
+
     const resultado =
       await generarLiquidacionSemanaAnterior()
 
