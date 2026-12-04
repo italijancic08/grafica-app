@@ -112,18 +112,6 @@ export default function FormularioCliente({
 
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-700">
-            Empresa
-          </label>
-          <SelectorEmpresa
-            empresas={empresas}
-            valor={empresaId}
-            onChange={setEmpresaId}
-            permitirCrear
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
             Teléfono *
           </label>
           <input
@@ -177,8 +165,19 @@ export default function FormularioCliente({
             className={clasesInput}
           />
         </div>
-      </div>
 
+        <div className="sm:col-span-2 lg:col-span-3">
+          <label className="mb-1 block text-xs font-medium text-gray-700">
+            Empresa
+          </label>
+          <SelectorEmpresa
+            empresas={empresas}
+            valor={empresaId}
+            onChange={setEmpresaId}
+            permitirCrear
+          />
+        </div>
+      </div>
       <div>
         <label className="mb-1 block text-xs font-medium text-gray-700">
           Notas

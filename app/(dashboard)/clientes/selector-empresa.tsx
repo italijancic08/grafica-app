@@ -84,12 +84,12 @@ export default function SelectorEmpresa({
 
   return (
     <div>
-      <div className="flex gap-2">
-        {selector}
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">{selector}</div>
         <button
           type="button"
           onClick={() => setMostrarNueva((v) => !v)}
-          className="whitespace-nowrap rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
+          className="shrink-0 whitespace-nowrap rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
         >
           + Nueva empresa
         </button>
