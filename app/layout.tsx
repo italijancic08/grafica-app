@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 const NOMBRE_NEGOCIO = "GraffAr"; // <- cámbialo por el nombre real
 
@@ -31,8 +34,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Mismo color que la sidebar (zinc-900): tiñe la barra del navegador en celular.
-  themeColor: "#18181b",
+  // Mismo color que la sidebar (navy-900): tiñe la barra del navegador en celular.
+  themeColor: "#111c33",
 };
 
 export default function RootLayout({
@@ -41,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
+    <html lang="es" className={inter.variable}>
       <body>{children}</body>
     </html>
   );

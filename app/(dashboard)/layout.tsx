@@ -10,6 +10,7 @@ import Link from 'next/link'
 import PantallaFichaje from './pantalla-fichaje'
 import { obtenerEstadoFichaje } from '@/lib/services/fichaje'
 import { cajaInhabilitada } from '@/lib/services/control-caja'
+import { obtenerAlertas } from '@/lib/services/alertas'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -55,27 +56,33 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const cajaBloqueada = user && perfil?.rol !== 'administrador' ? await cajaInhabilitada() : false
   const retirosPendientes = user ? await contarSolicitudesPendientes() : 0
   const mensajesPendientes = user ? await listarMensajesPendientes() : []
+  const resultadoAlertas = user ? await obtenerAlertas() : null
+  const alertasActivas = resultadoAlertas?.data?.length ?? 0
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-[#f4f6fb]">
       <GuardiaInactividad />
       <MensajesPendientes mensajes={mensajesPendientes} />
       <div className="md:sticky md:top-0 md:h-screen md:shrink-0">
-        <Sidebar nombre={perfil?.nombre ?? 'Usuario'} rol={perfil?.rol ?? ''} />
+        <Sidebar
+          nombre={perfil?.nombre ?? 'Usuario'}
+          rol={perfil?.rol ?? ''}
+          alertas={alertasActivas}
+        />
       </div>
       <main className="min-w-0 flex-1 pt-14 md:pt-0">
         {tercerizacionesEnCurso > 0 && (
-          <AlertaTercerizaciones cantidad={tercerizacionesEnCurso} />
+          <AlertaTercerizaciones cantidad={tercerizacionesEnCurso} donde="global" />
         )}
         {cajaBloqueada && (
-          <div className="border-b border-red-300 bg-red-600 px-4 py-2.5 text-sm font-semibold text-white">
+          <div className="mx-4 mt-4 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white sm:mx-6">
             CAJA INHABILITADA: el control de caja no coincidió. No se puede cargar dinero hasta que un administrador lo autorice.
           </div>
         )}
         {retirosPendientes > 0 && (
           <Link
             href="/autorizaciones"
-            className="block border-b border-red-300 bg-red-100 px-4 py-2.5 text-sm text-red-900 hover:bg-red-200"
+            className="mx-4 mt-4 block rounded-xl border border-red-300 bg-red-100 px-4 py-2.5 text-sm text-red-900 hover:bg-red-200 sm:mx-6"
           >
             <span className="font-bold">AUTORIZACIONES PENDIENTES:</span>{' '}
             {retirosPendientes} {retirosPendientes === 1 ? 'pedido espera' : 'pedidos esperan'} tu aprobación.

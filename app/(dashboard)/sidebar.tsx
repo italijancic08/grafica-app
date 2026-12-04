@@ -67,9 +67,11 @@ type ItemNavegacion = {
 export default function Sidebar({
   nombre,
   rol,
+  alertas = 0,
 }: {
   nombre: string
   rol: string
+  alertas?: number
 }) {
   const pathname = usePathname()
   const esAdministrador = rol === 'administrador'
@@ -93,14 +95,20 @@ export default function Sidebar({
         href={href}
         title={nombre}
         onClick={() => setAbierto(false)}
-        className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
           activo
-            ? 'bg-white/10 text-white'
-            : 'text-zinc-400 hover:bg-white/[0.07] hover:text-white'
+            ? 'bg-gradient-to-r from-slate-500/40 to-slate-600/25 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+            : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
         }`}
       >
         <Icono size={18} strokeWidth={1.75} className="shrink-0" />
-        <span>{nombre}</span>
+        <span className="min-w-0 flex-1 truncate">{nombre}</span>
+        {href === '/alertas' && alertas > 0 && (
+          <span
+            aria-label={`${alertas} notificaciones`}
+            className="size-2.5 shrink-0 rounded-full bg-red-500"
+          />
+        )}
       </Link>
     )
   }
@@ -108,13 +116,13 @@ export default function Sidebar({
   return (
     <>
     {/* Barra superior: solo en celular */}
-    <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 bg-zinc-900 px-3 md:hidden">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 bg-navy-900 px-3 md:hidden">
       <button
         type="button"
         onClick={() => setAbierto(true)}
         aria-label="Abrir menú"
         aria-expanded={abierto}
-        className="rounded-lg p-2 text-zinc-300 transition-colors hover:bg-white/[0.07] hover:text-white"
+        className="rounded-lg p-2 text-slate-300 transition-colors hover:bg-white/[0.07] hover:text-white"
       >
         <Menu size={22} strokeWidth={1.75} />
       </button>
@@ -129,7 +137,7 @@ export default function Sidebar({
 
       <div className="min-w-0 leading-tight">
         <p className="truncate text-sm font-medium text-white">{nombre}</p>
-        <p className="text-xs capitalize text-zinc-400">{rol}</p>
+        <p className="text-xs capitalize text-slate-400">{rol}</p>
       </div>
     </header>
 
@@ -143,7 +151,7 @@ export default function Sidebar({
     )}
 
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-zinc-900 px-3 py-5 transition-transform duration-200 md:static md:z-auto md:h-screen md:w-56 md:shrink-0 md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-hidden rounded-r-3xl bg-gradient-to-b from-navy-950 via-navy-900 to-navy-800 px-3 py-5 transition-transform duration-200 md:static md:z-auto md:h-screen md:w-64 md:shrink-0 md:translate-x-0 ${
         abierto ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
@@ -151,26 +159,31 @@ export default function Sidebar({
         type="button"
         onClick={() => setAbierto(false)}
         aria-label="Cerrar menú"
-        className="absolute right-2 top-2 rounded-lg p-2 text-zinc-400 transition-colors hover:bg-white/[0.07] hover:text-white md:hidden"
+        className="absolute right-2 top-2 rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-white md:hidden"
       >
         <X size={20} strokeWidth={1.75} />
       </button>
-      <div className="mb-5 flex shrink-0 flex-col items-center text-center">
+      {/* Curva decorativa detrás del perfil */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-10 -right-10 top-24 h-40 rounded-[100%] bg-white/[0.04]"
+      />
+      <div className="relative mb-5 flex shrink-0 flex-col items-center text-center">
         <Image
           src="/logo.png"
           alt="Logo del negocio"
           width={120}
           height={120}
           priority
-          className="mb-3 h-16 w-auto object-contain"
+          className="mb-3 size-[72px] rounded-full object-contain shadow-lg shadow-black/30"
         />
 
-        <p className="text-sm font-medium text-white">{nombre}</p>
+        <p className="text-base font-semibold text-white">{nombre}</p>
 
-        <p className="text-xs capitalize text-zinc-400">{rol}</p>
+        <p className="text-sm capitalize text-slate-300">{rol}</p>
       </div>
 
-      <div className="sidebar-scrollbar-left min-h-0 flex-1 overflow-y-auto">
+      <div className="relative sidebar-scrollbar-left min-h-0 flex-1 overflow-y-auto">
         <div className="sidebar-scrollbar-content">
           <nav className="space-y-1">
             {NAV_COMPARTIDA.map((item) => (
@@ -180,7 +193,7 @@ export default function Sidebar({
 
           {esAdministrador && (
             <>
-              <div className="my-4 border-t border-zinc-700" />
+              <div className="my-4 border-t border-white/10" />
 
               <nav className="space-y-1">
                 {NAV_ADMINISTRADOR.map((item) => (
@@ -192,17 +205,17 @@ export default function Sidebar({
         </div>
       </div>
 
-      <nav className="mt-3 shrink-0 space-y-1 border-t border-zinc-700 pt-3">
+      <nav className="relative mt-3 shrink-0 space-y-1 border-t border-white/10 pt-3">
         {NAV_CUENTA.map((item) => (
           <ItemNav key={item.href} {...item} />
         ))}
       </nav>
 
-      <form action={cerrarSesion} className="mt-1 shrink-0">
+      <form action={cerrarSesion} className="relative mt-1 shrink-0">
         <button
           type="submit"
           title="Cerrar sesión"
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-white/[0.07] hover:text-white"
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.07] hover:text-white"
         >
           <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
           <span>Cerrar sesión</span>

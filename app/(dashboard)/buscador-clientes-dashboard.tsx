@@ -33,10 +33,10 @@ export default function BuscadorClientesDashboard() {
         Buscar clientes
       </label>
 
-      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-2.5 focus-within:border-gray-500">
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus-within:border-slate-500">
         <Search
           size={17}
-          className="shrink-0 text-gray-600"
+          className="shrink-0 text-slate-500"
         />
 
         <input
@@ -45,13 +45,13 @@ export default function BuscadorClientesDashboard() {
           value={busqueda}
           onChange={(evento) => setBusqueda(evento.target.value)}
           placeholder="Buscar clientes..."
-          className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500"
+          className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500"
         />
       </div>
 
       <button
         type="submit"
-        className="shrink-0 rounded-full bg-gray-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-gray-700"
+        className="shrink-0 rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-700"
       >
         Buscar
       </button>
