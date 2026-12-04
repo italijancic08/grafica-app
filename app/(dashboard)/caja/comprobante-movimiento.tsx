@@ -102,7 +102,7 @@ export default function ComprobanteMovimiento({ movimiento }: { movimiento: Movi
       ) : (
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-            exento ? 'bg-gray-100 text-gray-500' : 'bg-yellow-100 text-yellow-700'
+            exento ? 'bg-slate-100 text-slate-500' : 'bg-yellow-100 text-yellow-700'
           }`}
         >
           Sin comprobante
@@ -113,7 +113,7 @@ export default function ComprobanteMovimiento({ movimiento }: { movimiento: Movi
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={cargando}
-        className="text-xs font-medium text-gray-600 hover:underline disabled:opacity-50"
+        className="text-xs font-medium text-slate-600 hover:underline disabled:opacity-50"
       >
         {cargando ? 'Procesando...' : rutaActual ? 'Reemplazar' : 'Adjuntar'}
       </button>

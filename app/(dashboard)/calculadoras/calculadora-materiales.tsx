@@ -71,13 +71,13 @@ export default function CalculadoraMateriales({ materiales }: { materiales: Mate
   }
 
   return (
-    <div className="max-w-xl space-y-4 rounded-lg border border-gray-200 p-6">
+    <div className="max-w-xl space-y-4 rounded-2xl border border-white p-6 tarjeta-panel bg-white">
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Material</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700">Material</label>
         <select
           value={materialId}
           onChange={(e) => setMaterialId(e.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         >
           <option value="">Seleccionar material...</option>
           {materiales.map((m) => (
@@ -90,7 +90,7 @@ export default function CalculadoraMateriales({ materiales }: { materiales: Mate
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Ancho (cm)</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Ancho (cm)</label>
           <input
             type="number"
             step="0.1"
@@ -98,11 +98,11 @@ export default function CalculadoraMateriales({ materiales }: { materiales: Mate
             value={anchoCm}
             onChange={(e) => setAnchoCm(e.target.value)}
             placeholder="Ej: 150"
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Alto (cm)</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Alto (cm)</label>
           <input
             type="number"
             step="0.1"
@@ -110,53 +110,53 @@ export default function CalculadoraMateriales({ materiales }: { materiales: Mate
             value={altoCm}
             onChange={(e) => setAltoCm(e.target.value)}
             placeholder="Ej: 200"
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Cantidad de piezas</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Cantidad de piezas</label>
           <input
             type="number"
             min="1"
             value={cantidadPiezas}
             onChange={(e) => setCantidadPiezas(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Desperdicio (%)</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Desperdicio (%)</label>
           <input
             type="number"
             min="0"
             value={desperdicio}
             onChange={(e) => setDesperdicio(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       </div>
 
       {resultado && (
-        <div className="rounded-md border border-gray-200 bg-gray-50 p-4 text-sm">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
           <div className="flex justify-between py-1">
-            <span className="text-gray-600">Superficie por pieza:</span>
+            <span className="text-slate-600">Superficie por pieza:</span>
             <span className="font-medium">{resultado.superficieUnitaria.toFixed(2)} m2</span>
           </div>
           <div className="flex justify-between py-1">
-            <span className="text-gray-600">Superficie total ({cantidadPiezas} piezas):</span>
+            <span className="text-slate-600">Superficie total ({cantidadPiezas} piezas):</span>
             <span className="font-medium">{resultado.superficieTotal.toFixed(2)} m2</span>
           </div>
           <div className="flex justify-between py-1">
-            <span className="text-gray-600">Total con desperdicio:</span>
+            <span className="text-slate-600">Total con desperdicio:</span>
             <span className="font-medium">{resultado.conDesperdicio.toFixed(2)} m2</span>
           </div>
 
           {costoTotal !== null && (
-            <div className="flex justify-between border-t border-gray-200 py-1 pt-2 text-base">
-              <span className="font-semibold text-gray-900">Costo del material:</span>
-              <span className="font-semibold text-gray-900">{formatearMoneda(costoTotal)}</span>
+            <div className="flex justify-between border-t border-slate-200 py-1 pt-2 text-base">
+              <span className="font-semibold text-slate-900">Costo del material:</span>
+              <span className="font-semibold text-slate-900">{formatearMoneda(costoTotal)}</span>
             </div>
           )}
 
@@ -172,13 +172,13 @@ export default function CalculadoraMateriales({ materiales }: { materiales: Mate
             <button
               onClick={handleDescontar}
               disabled={cargando || !alcanza}
-              className="mt-3 rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              className="mt-3 rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
             >
               {cargando ? 'Descontando...' : 'Descontar del stock'}
             </button>
           )}
 
-          {mensaje && <p className="mt-2 text-sm text-gray-700">{mensaje}</p>}
+          {mensaje && <p className="mt-2 text-sm text-slate-700">{mensaje}</p>}
         </div>
       )}
     </div>

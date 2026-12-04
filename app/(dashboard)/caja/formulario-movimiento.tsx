@@ -136,7 +136,7 @@ export default function FormularioMovimientoCaja({
 
   if (bloqueado) {
     return (
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-slate-500">
         No se pueden cargar movimientos manuales en este mes.
       </p>
     )
@@ -146,7 +146,7 @@ export default function FormularioMovimientoCaja({
     return (
       <button
         onClick={() => setAbierto(true)}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 transition-colors"
       >
         + Movimiento manual
       </button>
@@ -154,24 +154,24 @@ export default function FormularioMovimientoCaja({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 p-4">
+    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Tipo</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>
         <select
           value={tipo}
           onChange={(e) => alCambiarTipo(e.target.value as TipoMovimientoCaja)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         >
           <option value="egreso">Egreso (salida de dinero)</option>
           <option value="ingreso">Ingreso</option>
         </select>
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Rubro</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Rubro</label>
         <select
           value={rubro}
           onChange={(e) => setRubro(e.target.value as Rubro)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         >
           {opcionesRubro.map(([valor, etiqueta]) => (
             <option key={valor} value={valor}>{etiqueta}</option>
@@ -179,11 +179,11 @@ export default function FormularioMovimientoCaja({
         </select>
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Forma</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Forma</label>
         <select
           value={medioPago}
           onChange={(e) => setMedioPago(e.target.value as MedioPago)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         >
           {Object.entries(ETIQUETAS_MEDIO_PAGO).map(([valor, etiqueta]) => (
             <option key={valor} value={valor}>{etiqueta}</option>
@@ -194,7 +194,7 @@ export default function FormularioMovimientoCaja({
       {esMixto ? (
         <>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Efectivo</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Efectivo</label>
             <input
               type="number"
               step="0.01"
@@ -202,11 +202,11 @@ export default function FormularioMovimientoCaja({
               required
               value={montoEfectivo}
               onChange={(e) => setMontoEfectivo(e.target.value)}
-              className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Transferencia</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Transferencia</label>
             <input
               type="number"
               step="0.01"
@@ -214,16 +214,16 @@ export default function FormularioMovimientoCaja({
               required
               value={montoTransferencia}
               onChange={(e) => setMontoTransferencia(e.target.value)}
-              className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
-          <p className="pb-2 text-sm text-gray-600">
+          <p className="pb-2 text-sm text-slate-600">
             Total: <span className="font-semibold">{formatearMoneda(totalMixto)}</span>
           </p>
         </>
       ) : (
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Monto</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Monto</label>
           <input
             type="number"
             step="0.01"
@@ -231,34 +231,34 @@ export default function FormularioMovimientoCaja({
             required
             value={monto}
             onChange={(e) => setMonto(e.target.value)}
-            className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       )}
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Concepto</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Concepto</label>
         <input
           required
           value={concepto}
           onChange={(e) => setConcepto(e.target.value)}
           placeholder="Ej: Alquiler, compra de insumos..."
-          className="w-56 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="w-56 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         />
       </div>
 
       {mostrarComprobante && (
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             Comprobante (RC){' '}
-            <span className="font-normal text-gray-400">(opcional)</span>
+            <span className="font-normal text-slate-400">(opcional)</span>
           </label>
           <input
             key={claveArchivo}
             type="file"
             accept="image/*,application/pdf"
             onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
-            className="block w-56 text-xs text-gray-600 file:mr-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-gray-700"
+            className="block w-56 text-xs text-slate-600 file:mr-2 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-slate-700"
           />
           {esEgreso && !archivo && (
             <p className="mt-1 w-56 text-xs text-yellow-700">
@@ -271,14 +271,14 @@ export default function FormularioMovimientoCaja({
       <button
         type="submit"
         disabled={cargando}
-        className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
       >
         {cargando ? 'Guardando...' : 'Registrar'}
       </button>
       <button
         type="button"
         onClick={() => setAbierto(false)}
-        className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
       >
         Cancelar
       </button>

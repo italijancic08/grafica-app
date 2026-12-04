@@ -36,20 +36,20 @@ export default function FormularioUmbral({ umbralActual }: { umbralActual: numbe
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-3 rounded-lg border border-gray-200 p-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-3 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">
+        <label className="mb-1 block text-xs font-medium text-slate-700">
           Avisar cuando la caja física esté por debajo de
         </label>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500">$</span>
+          <span className="text-sm text-slate-500">$</span>
           <input
             type="number"
             min={0}
             step={100}
             value={monto}
             onChange={(e) => setMonto(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       </div>
@@ -60,7 +60,7 @@ export default function FormularioUmbral({ umbralActual }: { umbralActual: numbe
       <button
         type="submit"
         disabled={cargando}
-        className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
       >
         {cargando ? 'Guardando...' : 'Guardar'}
       </button>

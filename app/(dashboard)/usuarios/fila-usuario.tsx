@@ -65,7 +65,7 @@ export default function FilaUsuario({
 
   return (
     <>
-      <tr className="hover:bg-gray-50">
+      <tr className="hover:bg-slate-50">
         <td className="px-4 py-2">{usuario.nombre}</td>
         <td className="px-4 py-2">{usuario.email}</td>
         <td className="px-4 py-2 capitalize">{usuario.rol}</td>
@@ -75,7 +75,7 @@ export default function FilaUsuario({
             <button
               type="button"
               onClick={() => (abierto ? setAbierto(false) : abrir())}
-              className="text-sm font-medium text-gray-900 hover:underline"
+              className="text-sm font-medium text-slate-900 hover:underline"
             >
               {abierto ? 'Cerrar' : 'Editar'}
             </button>
@@ -90,40 +90,40 @@ export default function FilaUsuario({
 
       {abierto && (
         <tr>
-          <td colSpan={5} className="bg-gray-50 px-4 py-3">
+          <td colSpan={5} className="bg-slate-50 px-4 py-3">
             <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">Nombre</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Nombre</label>
                 <input
                   required
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">Email</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Email</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">Rol</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Rol</label>
                 <select
                   value={rol}
                   onChange={(e) => setRol(e.target.value as Rol)}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 >
                   <option value="empleado">Empleado</option>
                   <option value="administrador">Administrador</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
                   Nueva contraseña
                 </label>
                 <input
@@ -132,10 +132,10 @@ export default function FilaUsuario({
                   placeholder="Vacío = no cambiar"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
-              <label className="flex items-center gap-2 pb-1.5 text-sm text-gray-700">
+              <label className="flex items-center gap-2 pb-1.5 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={activo}
@@ -148,7 +148,7 @@ export default function FilaUsuario({
               <button
                 type="submit"
                 disabled={cargando}
-                className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+                className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
               >
                 {cargando ? 'Guardando...' : 'Guardar cambios'}
               </button>

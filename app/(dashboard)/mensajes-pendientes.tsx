@@ -25,16 +25,16 @@ export default function MensajesPendientes({ mensajes }: { mensajes: Mensaje[] }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-        <div className="mb-4 flex items-center gap-2 text-gray-900">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div className="mb-4 flex items-center gap-2 text-slate-900">
           <MessageSquare size={20} />
           <h2 className="text-lg font-semibold">Mensajes del turno anterior</h2>
         </div>
         <ul className="max-h-72 space-y-3 overflow-y-auto">
           {mensajes.map((m) => (
-            <li key={m.id} className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm">
-              <p className="whitespace-pre-wrap text-gray-900">{m.texto}</p>
-              <p className="mt-1 text-xs text-gray-500">— {m.autor_nombre}</p>
+            <li key={m.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+              <p className="whitespace-pre-wrap text-slate-900">{m.texto}</p>
+              <p className="mt-1 text-xs text-slate-500">— {m.autor_nombre}</p>
             </li>
           ))}
         </ul>
@@ -43,7 +43,7 @@ export default function MensajesPendientes({ mensajes }: { mensajes: Mensaje[] }
           type="button"
           onClick={confirmar}
           disabled={pendiente}
-          className="mt-4 w-full rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-60"
+          className="mt-4 w-full rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-60 transition-colors"
         >
           {pendiente ? 'Confirmando…' : 'Entendido'}
         </button>

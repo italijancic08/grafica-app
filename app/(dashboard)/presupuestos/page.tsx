@@ -42,8 +42,8 @@ export default async function PresupuestosPage({
   const columnas = mostrarEnvio ? 6 : 5
 
   const tab = (activo: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium ${
-      activo ? 'bg-gray-900 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+    `rounded-xl px-3 py-1.5 text-sm font-medium ${
+      activo ? 'bg-navy-900 text-white transition-colors' : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
     }`
 
   const mensajeVacio = busqueda
@@ -55,19 +55,19 @@ export default async function PresupuestosPage({
         : 'Sin presupuestos pendientes de enviar.'
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-2 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">Presupuestos</h1>
+        <h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">Presupuestos</h1>
         <Link
           href="/trabajos/nuevo"
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 transition-colors"
         >
           + Nuevo presupuesto
         </Link>
       </div>
 
       {vista === 'enviados' && (
-        <p className="mb-4 text-xs text-gray-500">
+        <p className="mb-4 text-xs text-slate-500">
           Los presupuestos enviados que no reciben respuesta se archivan solos a los 10 días
           y quedan en el historial del cliente.
         </p>
@@ -88,36 +88,36 @@ export default async function PresupuestosPage({
       <BuscadorFiltrosPresupuestos vista={vista} />
 
       {busqueda && (
-        <p className="mb-3 text-sm text-gray-500">
+        <p className="mb-3 text-sm text-slate-500">
           {presupuestos.length} {presupuestos.length === 1 ? 'resultado' : 'resultados'}
         </p>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+      <div className="overflow-hidden rounded-2xl border border-white tarjeta-panel bg-white">
+        <table className="min-w-full divide-y divide-slate-100 text-sm">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Orden Nº</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Fecha de ingreso</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Cliente</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Descripción</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Estado</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Orden Nº</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha de ingreso</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Cliente</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Descripción</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Estado</th>
               {mostrarEnvio && (
-                <th className="px-4 py-2 text-left font-medium text-gray-500">Fecha de envío</th>
+                <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha de envío</th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {error && (
               <tr><td colSpan={columnas} className="px-4 py-3 text-red-600">{error}</td></tr>
             )}
             {presupuestos.length === 0 && (
               <tr>
-                <td colSpan={columnas} className="px-4 py-3 text-gray-500">{mensajeVacio}</td>
+                <td colSpan={columnas} className="px-4 py-3 text-slate-500">{mensajeVacio}</td>
               </tr>
             )}
             {presupuestos.map((p) => (
-              <tr key={p.id} className="hover:bg-gray-50">
+              <tr key={p.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2 font-medium">
                   <Link href={`/trabajos/${p.id}`} className="hover:underline">{p.numero}</Link>
                 </td>
@@ -125,7 +125,7 @@ export default async function PresupuestosPage({
                 <td className="px-4 py-2">
                   {p.clientes?.nombre_razon_social ?? p.empresas_clientes?.nombre}
                   {p.clientes && p.empresas_clientes && (
-                    <span className="block text-xs text-gray-400">por parte de {p.empresas_clientes.nombre}</span>
+                    <span className="block text-xs text-slate-400">por parte de {p.empresas_clientes.nombre}</span>
                   )}
                 </td>
                 <td className="max-w-xs truncate px-4 py-2">{p.descripcion}</td>

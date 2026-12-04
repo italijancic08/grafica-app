@@ -55,7 +55,7 @@ export default function DescargarLiquidacionDocumento({
         type="button"
         onClick={descargar}
         disabled={cargando}
-        className="text-xs font-medium text-gray-700 hover:underline disabled:opacity-50"
+        className="text-xs font-medium text-slate-700 hover:underline disabled:opacity-50"
       >
         {cargando
           ? 'Preparando...'

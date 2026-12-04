@@ -14,7 +14,7 @@ export default function SelectorEmpresa({
   onChange,
   etiquetaVacia = 'Sin empresa',
   destacadaId,
-  className = 'w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm',
+  className = 'w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10',
   permitirCrear = false,
 }: {
   empresas: EmpresaCliente[]
@@ -89,56 +89,56 @@ export default function SelectorEmpresa({
         <button
           type="button"
           onClick={() => setMostrarNueva((v) => !v)}
-          className="shrink-0 whitespace-nowrap rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
+          className="shrink-0 whitespace-nowrap rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 transition-colors"
         >
           + Nueva empresa
         </button>
       </div>
 
       {mostrarNueva && (
-        <div className="mt-3 flex flex-wrap items-end gap-2 rounded-md border border-gray-200 bg-gray-50 p-3">
+        <div className="mt-3 flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Nombre</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Nombre</label>
             <input
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               onKeyDown={alApretarTecla}
-              className="rounded-md border border-gray-300 px-2 py-1 text-sm"
+              className="rounded-xl border border-slate-200 px-2 py-1 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Teléfono</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Teléfono</label>
             <input
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
               onKeyDown={alApretarTecla}
-              className="rounded-md border border-gray-300 px-2 py-1 text-sm"
+              className="rounded-xl border border-slate-200 px-2 py-1 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">CUIT</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">CUIT</label>
             <input
               value={cuit}
               onChange={(e) => setCuit(e.target.value)}
               onKeyDown={alApretarTecla}
               placeholder="30-12345678-9"
-              className="rounded-md border border-gray-300 px-2 py-1 text-sm"
+              className="rounded-xl border border-slate-200 px-2 py-1 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Localidad</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Localidad</label>
             <input
               value={localidad}
               onChange={(e) => setLocalidad(e.target.value)}
               onKeyDown={alApretarTecla}
-              className="rounded-md border border-gray-300 px-2 py-1 text-sm"
+              className="rounded-xl border border-slate-200 px-2 py-1 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
           <button
             type="button"
             onClick={handleCrear}
             disabled={creando || !nombre.trim()}
-            className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 transition-colors"
           >
             {creando ? 'Creando...' : 'Crear y usar'}
           </button>

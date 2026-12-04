@@ -30,8 +30,8 @@ export default async function PagaPage() {
 
   if (resultado.error) {
     return (
-      <div className="p-6">
-        <h1 className="text-xl font-semibold text-gray-900">
+      <div className="p-4 sm:p-6 lg:p-8">
+        <h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
           Paga
         </h1>
 
@@ -46,12 +46,12 @@ export default async function PagaPage() {
     resultado.data ?? []
 
   return (
-    <div className="p-6">
-      <h1 className="text-xl font-semibold text-gray-900">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
         Paga
       </h1>
 
-      <p className="mt-1 text-sm text-gray-500">
+      <p className="mt-1 text-sm text-slate-500">
         Liquidaciones de los trabajadores.
       </p>
 
@@ -59,37 +59,37 @@ export default async function PagaPage() {
         <LiquidarPeriodo />
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-gray-200 bg-white">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-white bg-white tarjeta-panel">
+        <table className="min-w-full divide-y divide-slate-100 text-sm">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-3 text-left font-medium text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Período
               </th>
 
-              <th className="px-4 py-3 text-left font-medium text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Estado
               </th>
 
-              <th className="px-4 py-3 text-left font-medium text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Horas
               </th>
 
-              <th className="px-4 py-3 text-left font-medium text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Valor hora
               </th>
 
-              <th className="px-4 py-3 text-left font-medium text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Total
               </th>
 
-              <th className="px-4 py-3 text-left font-medium text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Excel
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-slate-100">
             {liquidaciones.map((liquidacion: any) => (
               <tr key={liquidacion.id}>
                 <td className="px-4 py-3">
@@ -144,7 +144,7 @@ export default async function PagaPage() {
               <tr>
                 <td
                   colSpan={6}
-                  className="px-4 py-10 text-center text-gray-500"
+                  className="px-4 py-10 text-center text-slate-500"
                 >
                   Todavía no hay liquidaciones
                   generadas.
@@ -155,7 +155,7 @@ export default async function PagaPage() {
         </table>
       </div>
 
-      <div className="mt-5 rounded-lg bg-gray-100 p-4 text-sm text-gray-600">
+      <div className="mt-5 rounded-xl bg-slate-100 p-4 text-sm text-slate-600">
         La liquidación semanal se genera sola después
         del viernes a las 20:00. Además, podés liquidar
         cuando quieras un período a elección con el

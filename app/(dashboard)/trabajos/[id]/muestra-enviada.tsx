@@ -45,32 +45,32 @@ export default function MuestraEnviada({
   const mostrarFormulario = editable && (!fechaMuestra || cambiando)
 
   return (
-    <div className="rounded-lg border border-gray-200 p-4">
-      <p className="mb-2 text-sm font-medium text-gray-700">Muestra</p>
+    <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+      <p className="mb-2 text-sm font-medium text-slate-700">Muestra</p>
 
       {fechaMuestra && !cambiando && (
-        <p className="text-sm text-gray-900">
+        <p className="text-sm text-slate-900">
           Muestra enviada el <span className="font-semibold">{formatearFecha(fechaMuestra)}</span>
         </p>
       )}
 
       {!fechaMuestra && !editable && (
-        <p className="text-sm text-gray-500">No se envió muestra.</p>
+        <p className="text-sm text-slate-500">No se envió muestra.</p>
       )}
 
       {!fechaMuestra && editable && !cambiando && (
-        <p className="mb-2 text-sm text-gray-500">Todavía no se envió muestra.</p>
+        <p className="mb-2 text-sm text-slate-500">Todavía no se envió muestra.</p>
       )}
 
       {mostrarFormulario && (
         <div className="flex flex-wrap items-end gap-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Fecha de envío</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Fecha de envío</label>
             <input
               type="date"
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
 
@@ -78,7 +78,7 @@ export default function MuestraEnviada({
             type="button"
             onClick={() => guardar(fecha)}
             disabled={cargando || !fecha}
-            className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
           >
             {cargando ? 'Guardando...' : 'Marcar muestra enviada'}
           </button>
@@ -88,7 +88,7 @@ export default function MuestraEnviada({
               type="button"
               onClick={() => setCambiando(false)}
               disabled={cargando}
-              className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
             >
               Cancelar
             </button>
@@ -101,7 +101,7 @@ export default function MuestraEnviada({
           <button
             type="button"
             onClick={() => setCambiando(true)}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
           >
             Cambiar fecha
           </button>
@@ -109,7 +109,7 @@ export default function MuestraEnviada({
             type="button"
             onClick={() => guardar(null)}
             disabled={cargando}
-            className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+            className="rounded-xl border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
           >
             Quitar
           </button>

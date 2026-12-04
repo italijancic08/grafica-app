@@ -43,14 +43,14 @@ export default function DescargarExcelMes({ mes }: { mes: string }) {
   }
 
   return (
-    <div className="flex items-center justify-between border-b border-gray-200 py-2 text-sm last:border-0">
-      <span className="capitalize text-gray-700">{nombreMesAnio(mes)}</span>
+    <div className="flex items-center justify-between border-b border-slate-200 py-2 text-sm last:border-0">
+      <span className="capitalize text-slate-700">{nombreMesAnio(mes)}</span>
       <div className="flex items-center gap-2">
         {error && <span className="text-xs text-red-600">{error}</span>}
         <button
           onClick={handleDescargar}
           disabled={cargando}
-          className="text-xs font-medium text-gray-600 hover:underline disabled:opacity-50"
+          className="text-xs font-medium text-slate-600 hover:underline disabled:opacity-50"
         >
           {cargando ? 'Generando...' : 'Descargar Excel'}
         </button>

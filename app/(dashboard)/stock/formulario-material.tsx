@@ -64,7 +64,7 @@ export default function FormularioMaterial() {
     return (
       <button
         onClick={() => setAbierto(true)}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 transition-colors"
       >
         + Nuevo material
       </button>
@@ -72,55 +72,55 @@ export default function FormularioMaterial() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border border-gray-200 p-4">
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Nombre</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Nombre</label>
           <input
             required
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Unidad (m2, kg, unidad...)</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Unidad (m2, kg, unidad...)</label>
           <input
             required
             value={unidadMedida}
             onChange={(e) => setUnidadMedida(e.target.value)}
-            className="w-28 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-28 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Stock inicial</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Stock inicial</label>
           <input
             type="number"
             step="0.01"
             min="0"
             value={cantidadActual}
             onChange={(e) => setCantidadActual(e.target.value)}
-            className="w-28 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-28 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Stock mínimo</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Stock mínimo</label>
           <input
             type="number"
             step="0.01"
             min="0"
             value={stockMinimo}
             onChange={(e) => setStockMinimo(e.target.value)}
-            className="w-28 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-28 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       </div>
 
-      <div className="rounded-md border border-gray-200 bg-gray-50 p-3">
-        <p className="mb-2 text-xs font-medium text-gray-700">Costo (opcional, se calcula a partir de la bobina)</p>
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <p className="mb-2 text-xs font-medium text-slate-700">Costo (opcional, se calcula a partir de la bobina)</p>
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Precio de la bobina completa</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Precio de la bobina completa</label>
             <input
               type="number"
               step="0.01"
@@ -128,11 +128,11 @@ export default function FormularioMaterial() {
               value={precioBobina}
               onChange={(e) => setPrecioBobina(e.target.value)}
               placeholder="Ej: 45000"
-              className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">
+            <label className="mb-1 block text-xs font-medium text-slate-700">
               Rinde (m2) por bobina
             </label>
             <input
@@ -142,13 +142,13 @@ export default function FormularioMaterial() {
               value={rendimientoBobina}
               onChange={(e) => setRendimientoBobina(e.target.value)}
               placeholder="Ej: 30"
-              className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
           {costoUnitarioCalculado !== null && (
             <div className="text-sm">
-              <span className="text-gray-600">Costo por m2: </span>
-              <span className="font-semibold text-gray-900">{formatearMoneda(costoUnitarioCalculado)}</span>
+              <span className="text-slate-600">Costo por m2: </span>
+              <span className="font-semibold text-slate-900">{formatearMoneda(costoUnitarioCalculado)}</span>
             </div>
           )}
         </div>
@@ -158,14 +158,14 @@ export default function FormularioMaterial() {
         <button
           type="submit"
           disabled={cargando}
-          className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
         >
           {cargando ? 'Guardando...' : 'Guardar'}
         </button>
         <button
           type="button"
           onClick={() => setAbierto(false)}
-          className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
         >
           Cancelar
         </button>

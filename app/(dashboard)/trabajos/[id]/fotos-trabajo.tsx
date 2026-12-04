@@ -77,9 +77,9 @@ export default function FotosTrabajo({
   if (!editable && fotos.length === 0) return null
 
   return (
-    <div className="mb-6 rounded-lg border border-gray-200 p-4">
+    <div className="mb-6 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-gray-900">Fotos ({fotos.length})</h2>
+        <h2 className="text-sm font-semibold text-slate-900">Fotos ({fotos.length})</h2>
 
         {editable && (
           <>
@@ -95,7 +95,7 @@ export default function FotosTrabajo({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={!!subiendo}
-              className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
             >
               {subiendo ?? '+ Agregar fotos'}
             </button>
@@ -104,11 +104,11 @@ export default function FotosTrabajo({
       </div>
 
       {fotos.length === 0 ? (
-        <p className="text-sm text-gray-500">Todavía no hay fotos cargadas.</p>
+        <p className="text-sm text-slate-500">Todavía no hay fotos cargadas.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {fotos.map((foto) => (
-            <div key={foto.id} className="overflow-hidden rounded-md border border-gray-200">
+            <div key={foto.id} className="overflow-hidden rounded-xl border border-slate-200">
               {foto.url ? (
                 <a href={foto.url} target="_blank" rel="noopener noreferrer">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,7 +119,7 @@ export default function FotosTrabajo({
                   />
                 </a>
               ) : (
-                <div className="flex h-32 items-center justify-center bg-gray-100 text-xs text-gray-500">
+                <div className="flex h-32 items-center justify-center bg-slate-100 text-xs text-slate-500">
                   No disponible
                 </div>
               )}
@@ -139,7 +139,7 @@ export default function FotosTrabajo({
                       <button
                         type="button"
                         onClick={() => setConfirmandoId(null)}
-                        className="flex-1 rounded border border-gray-300 px-2 py-1 text-xs text-gray-700"
+                        className="flex-1 rounded border border-slate-300 px-2 py-1 text-xs text-slate-700"
                       >
                         No
                       </button>

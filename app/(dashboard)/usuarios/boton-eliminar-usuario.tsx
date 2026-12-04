@@ -42,14 +42,14 @@ export default function BotonEliminarUsuario({
   }
 
   if (esPropio) {
-    return <span className="text-xs text-gray-400">Tu usuario</span>
+    return <span className="text-xs text-slate-400">Tu usuario</span>
   }
 
   return (
     <div className="flex flex-col items-end">
       {confirmando ? (
         <div className="flex items-center gap-3 text-sm">
-          <span className="text-gray-600">¿Eliminar a {nombre}?</span>
+          <span className="text-slate-600">¿Eliminar a {nombre}?</span>
           <button
             type="button"
             onClick={handleEliminar}
@@ -62,7 +62,7 @@ export default function BotonEliminarUsuario({
             type="button"
             onClick={() => setConfirmando(false)}
             disabled={cargando}
-            className="font-medium text-gray-900 hover:underline disabled:opacity-50"
+            className="font-medium text-slate-900 hover:underline disabled:opacity-50"
           >
             Cancelar
           </button>

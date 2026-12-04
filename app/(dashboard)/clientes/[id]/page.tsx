@@ -39,21 +39,21 @@ export default async function FichaClientePage({
   const trabajosConDeuda = trabajosAceptados.filter((t) => t.saldo > 0)
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-1 flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold text-gray-900">{cliente.nombre_razon_social}</h1>
+        <h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{cliente.nombre_razon_social}</h1>
         <div className="flex items-start gap-3">
           <FormularioEditarCliente cliente={cliente} empresas={empresas ?? []} />
           {administrador && <BotonEliminarCliente id={cliente.id} nombre={cliente.nombre_razon_social} />}
         </div>
       </div>
-      <p className="mb-1 text-sm text-gray-500">
+      <p className="mb-1 text-sm text-slate-500">
         {cliente.telefono ?? 'Sin teléfono'} {cliente.email ? `· ${cliente.email}` : ''}
         {cliente.cuit_cuil ? ` · CUIT/DNI: ${cliente.cuit_cuil}` : ''}
         {cliente.empresa_cliente_id && cliente.empresas_clientes && (
           <>
             {' · Empresa: '}
-            <Link href={`/clientes/empresas/${cliente.empresa_cliente_id}`} className="font-medium text-gray-700 hover:underline">
+            <Link href={`/clientes/empresas/${cliente.empresa_cliente_id}`} className="font-medium text-slate-700 hover:underline">
               {cliente.empresas_clientes.nombre}
             </Link>
           </>
@@ -61,7 +61,7 @@ export default async function FichaClientePage({
       </p>
 
       {(cliente.domicilio || cliente.localidad || cliente.notas) && (
-        <p className="mb-1 text-sm text-gray-500">
+        <p className="mb-1 text-sm text-slate-500">
           {[cliente.domicilio, cliente.localidad].filter(Boolean).join(', ')}
           {cliente.notas
             ? `${cliente.domicilio || cliente.localidad ? ' · ' : ''}${cliente.notas}`
@@ -79,17 +79,17 @@ export default async function FichaClientePage({
 
       <div className="mb-6">
         {saldoTotal > 0 ? (
-          <div className="inline-block rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+          <div className="inline-block rounded-xl border border-red-200 bg-red-50 px-4 py-3">
             <p className="text-xs text-red-700">Deuda</p>
             <p className="text-lg font-semibold text-red-700">{formatearMoneda(saldoTotal)}</p>
           </div>
         ) : saldoTotal < 0 ? (
-          <div className="inline-block rounded-lg border border-green-200 bg-green-50 px-4 py-3">
+          <div className="inline-block rounded-xl border border-green-200 bg-green-50 px-4 py-3">
             <p className="text-xs text-green-700">Saldo a favor</p>
             <p className="text-lg font-semibold text-green-700">{formatearMoneda(Math.abs(saldoTotal))}</p>
           </div>
         ) : (
-          <div className="inline-block rounded-lg border border-green-200 bg-green-50 px-4 py-3">
+          <div className="inline-block rounded-xl border border-green-200 bg-green-50 px-4 py-3">
             <p className="text-lg font-semibold text-green-700">Cliente al día</p>
           </div>
         )}
@@ -97,8 +97,8 @@ export default async function FichaClientePage({
 
       {trabajosConDeuda.length > 0 && (
         <>
-          <h2 className="mb-3 text-sm font-semibold text-gray-900">Trabajos que debe</h2>
-          <div className="mb-6 overflow-hidden rounded-lg border border-red-200">
+          <h2 className="mb-3 text-sm font-semibold text-slate-900">Trabajos que debe</h2>
+          <div className="mb-6 overflow-hidden rounded-xl border border-red-200">
             <table className="min-w-full divide-y divide-red-100 text-sm">
               <tbody className="divide-y divide-red-100 bg-white">
                 {trabajosConDeuda.map((t) => (
@@ -116,30 +116,30 @@ export default async function FichaClientePage({
         </>
       )}
 
-      <h2 className="mb-3 text-sm font-semibold text-gray-900">Trabajos</h2>
-      <div className="overflow-hidden rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+      <h2 className="mb-3 text-sm font-semibold text-slate-900">Trabajos</h2>
+      <div className="overflow-hidden rounded-2xl border border-white tarjeta-panel bg-white">
+        <table className="min-w-full divide-y divide-slate-100 text-sm">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Orden Nº</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Fecha de ingreso</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Cliente</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Descripción</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Estado</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Fecha finalizado</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Saldo</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Orden Nº</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha de ingreso</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Cliente</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Descripción</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Estado</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha finalizado</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Saldo</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {trabajos?.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-3 text-gray-500">Sin trabajos todavía.</td></tr>
+              <tr><td colSpan={7} className="px-4 py-3 text-slate-500">Sin trabajos todavía.</td></tr>
             )}
             {trabajos?.map((t) => {
               const esPresupuesto =
                 t.estado_operativo === 'PRESUPUESTO' || t.estado_operativo === 'RECHAZADO'
 
               return (
-                <tr key={t.id} className="hover:bg-gray-50">
+                <tr key={t.id} className="hover:bg-slate-50">
                   <td className="px-4 py-2 font-medium">
                     <Link href={`/trabajos/${t.id}`} className="hover:underline">
                       {t.numero}
@@ -149,7 +149,7 @@ export default async function FichaClientePage({
                   <td className="px-4 py-2">
                     {cliente.nombre_razon_social}
                     {t.empresas_clientes?.nombre && (
-                      <span className="block text-xs text-gray-400">
+                      <span className="block text-xs text-slate-400">
                         vía {t.empresas_clientes.nombre}
                       </span>
                     )}

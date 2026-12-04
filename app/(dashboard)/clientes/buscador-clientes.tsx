@@ -25,7 +25,7 @@ export default function BuscadorClientes() {
       placeholder="Buscar por nombre, teléfono o CUIT/CUIL/DNI..."
       value={valor}
       onChange={(e) => handleChange(e.target.value)}
-      className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+      className="w-full max-w-sm rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
     />
   )
 }

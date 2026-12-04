@@ -38,14 +38,14 @@ export default function CalculadoraPrecio() {
   }, [tieneDiseno, precioDiseno, precioServicio, materialAdicional, terminaciones, instalacion, cantidad, precioEspecial, descuentoPct])
 
   return (
-    <div className="max-w-xl space-y-4 rounded-lg border border-gray-200 p-6">
+    <div className="max-w-xl space-y-4 rounded-2xl border border-white p-6 tarjeta-panel bg-white">
       <div>
-        <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+        <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
           <input
             type="checkbox"
             checked={tieneDiseno}
             onChange={(e) => setTieneDiseno(e.target.checked)}
-            className="rounded border-gray-300"
+            className="rounded border-slate-300"
           />
           ¿Incluye diseño gráfico?
         </label>
@@ -57,85 +57,85 @@ export default function CalculadoraPrecio() {
             placeholder="Precio del diseño"
             value={precioDiseno}
             onChange={(e) => setPrecioDiseno(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         )}
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Precio del material / tipo de servicio (por unidad)</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700">Precio del material / tipo de servicio (por unidad)</label>
         <input
           type="number"
           step="0.01"
           min="0"
           value={precioServicio}
           onChange={(e) => setPrecioServicio(e.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Material adicional (por unidad)</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Material adicional (por unidad)</label>
           <input
             type="number"
             step="0.01"
             min="0"
             value={materialAdicional}
             onChange={(e) => setMaterialAdicional(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Terminaciones (por unidad)</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Terminaciones (por unidad)</label>
           <input
             type="number"
             step="0.01"
             min="0"
             value={terminaciones}
             onChange={(e) => setTerminaciones(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Instalación (por unidad)</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Instalación (por unidad)</label>
           <input
             type="number"
             step="0.01"
             min="0"
             value={instalacion}
             onChange={(e) => setInstalacion(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Cantidad</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Cantidad</label>
           <input
             type="number"
             min="1"
             value={cantidad}
             onChange={(e) => setCantidad(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       </div>
 
-      <div className="rounded-md border border-gray-200 bg-gray-50 p-3">
-        <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
           <input
             type="checkbox"
             checked={precioEspecial}
             onChange={(e) => setPrecioEspecial(e.target.checked)}
-            className="rounded border-gray-300"
+            className="rounded border-slate-300"
           />
           Precio especial (cliente frecuente, etc.)
         </label>
         {precioEspecial && (
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-700">Descuento:</label>
+            <label className="text-sm text-slate-700">Descuento:</label>
             <input
               type="number"
               step="0.1"
@@ -143,39 +143,39 @@ export default function CalculadoraPrecio() {
               max="100"
               value={descuentoPct}
               onChange={(e) => setDescuentoPct(e.target.value)}
-              className="w-20 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="w-20 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
-            <span className="text-sm text-gray-700">%</span>
+            <span className="text-sm text-slate-700">%</span>
           </div>
         )}
       </div>
 
-      <div className="rounded-md border border-gray-200 bg-gray-50 p-4 text-sm">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
         {precioEspecial && resultado.montoDescontado > 0 && (
           <>
             <div className="flex justify-between py-1">
-              <span className="text-gray-600">Precio sin descuento:</span>
-              <span className="text-gray-500 line-through">{formatearMoneda(resultado.precioSinDescuento)}</span>
+              <span className="text-slate-600">Precio sin descuento:</span>
+              <span className="text-slate-500 line-through">{formatearMoneda(resultado.precioSinDescuento)}</span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-gray-600">Descuento ({descuentoPct}%):</span>
+              <span className="text-slate-600">Descuento ({descuentoPct}%):</span>
               <span className="font-medium text-green-700">-{formatearMoneda(resultado.montoDescontado)}</span>
             </div>
           </>
         )}
-        <div className="flex justify-between border-t border-gray-200 py-1 pt-2 text-base">
-          <span className="font-semibold text-gray-900">Precio del trabajo:</span>
-          <span className="font-semibold text-gray-900">{formatearMoneda(resultado.precioFinal)}</span>
+        <div className="flex justify-between border-t border-slate-200 py-1 pt-2 text-base">
+          <span className="font-semibold text-slate-900">Precio del trabajo:</span>
+          <span className="font-semibold text-slate-900">{formatearMoneda(resultado.precioFinal)}</span>
         </div>
         {resultado.cant > 1 && (
           <div className="flex justify-between py-1">
-            <span className="text-gray-600">Precio por unidad:</span>
+            <span className="text-slate-600">Precio por unidad:</span>
             <span className="font-medium">{formatearMoneda(resultado.precioPorUnidad)}</span>
           </div>
         )}
       </div>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-slate-500">
         Diseño se calcula como costo fijo del trabajo completo. Servicio, material adicional, terminaciones e instalación se calculan por unidad y se multiplican por la cantidad. El descuento de precio especial se aplica sobre el total.
       </p>
     </div>

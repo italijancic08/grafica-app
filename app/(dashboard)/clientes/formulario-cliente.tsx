@@ -89,18 +89,18 @@ export default function FormularioCliente({
   }
 
   const clasesInput =
-    'w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm'
+    'w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10'
 
   return (
     <div
       onKeyDown={alApretarTecla}
-      className="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4"
+      className="space-y-4 rounded-2xl border border-white bg-white p-4 tarjeta-panel"
     >
-      <p className="text-sm font-semibold text-gray-900">Nuevo cliente</p>
+      <p className="text-sm font-semibold text-slate-900">Nuevo cliente</p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             Nombre y apellido *
           </label>
           <input
@@ -111,7 +111,7 @@ export default function FormularioCliente({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             Teléfono *
           </label>
           <input
@@ -122,7 +122,7 @@ export default function FormularioCliente({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             CUIT / DNI
           </label>
           <input
@@ -133,7 +133,7 @@ export default function FormularioCliente({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             Domicilio
           </label>
           <input
@@ -144,7 +144,7 @@ export default function FormularioCliente({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             Localidad
           </label>
           <input
@@ -155,7 +155,7 @@ export default function FormularioCliente({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             Email
           </label>
           <input
@@ -167,7 +167,7 @@ export default function FormularioCliente({
         </div>
 
         <div className="sm:col-span-2 lg:col-span-3">
-          <label className="mb-1 block text-xs font-medium text-gray-700">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
             Empresa
           </label>
           <SelectorEmpresa
@@ -179,7 +179,7 @@ export default function FormularioCliente({
         </div>
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">
+        <label className="mb-1 block text-xs font-medium text-slate-700">
           Notas
         </label>
         <textarea
@@ -195,7 +195,7 @@ export default function FormularioCliente({
           type="button"
           onClick={guardar}
           disabled={cargando}
-          className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
         >
           {cargando ? 'Guardando...' : 'Guardar cliente'}
         </button>
@@ -203,7 +203,7 @@ export default function FormularioCliente({
         <button
           type="button"
           onClick={onCancelar}
-          className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
         >
           Cancelar
         </button>

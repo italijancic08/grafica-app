@@ -72,9 +72,9 @@ if (esPresupuesto) {
   const { data: fotos } = await listarFotosDeTrabajo(id)
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-1 flex items-center gap-3">
-        <h1 className="text-xl font-semibold text-gray-900">{t.numero}</h1>
+        <h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{t.numero}</h1>
         {esPresupuesto && (
           <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
             {etiquetaEstadoPresupuesto(t.fecha_envio_presupuesto)}
@@ -86,7 +86,7 @@ if (esPresupuesto) {
           </span>
         )}
       </div>
-      <p className="mb-6 text-sm text-gray-500">
+      <p className="mb-6 text-sm text-slate-500">
         {t.clientes
           ? `${t.clientes.nombre_razon_social} · ${t.clientes.telefono ?? ''}`
           : t.empresas_clientes?.nombre}
@@ -94,18 +94,18 @@ if (esPresupuesto) {
       </p>
 
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-lg border border-gray-200 p-4">
-          <p className="text-xs text-gray-500">Estado</p>
+        <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+          <p className="text-xs text-slate-500">Estado</p>
           <p className="text-lg font-semibold">{esPresupuesto ? etiquetaEstadoPresupuesto(t.fecha_envio_presupuesto) : ETIQUETAS_ESTADO_OPERATIVO[t.estado_operativo as keyof typeof ETIQUETAS_ESTADO_OPERATIVO]}</p>
         </div>
         {esTrabajo && (
-          <div className="rounded-lg border border-gray-200 p-4">
-            <p className="text-xs text-gray-500">Estado de pago</p>
+          <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+            <p className="text-xs text-slate-500">Estado de pago</p>
             <p className="text-lg font-semibold">{ETIQUETAS_ESTADO_FINANCIERO[t.estado_financiero as keyof typeof ETIQUETAS_ESTADO_FINANCIERO]}</p>
           </div>
         )}
-        <div className="rounded-lg border border-gray-200 p-4">
-          <p className="text-xs text-gray-500">
+        <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+          <p className="text-xs text-slate-500">
             Precio
             {t.descuento_tipo && (
               <span className="ml-1 font-medium text-green-700">
@@ -122,8 +122,8 @@ if (esPresupuesto) {
           </p>
         </div>
         {esTrabajo && (
-          <div className="rounded-lg border border-gray-200 p-4">
-            <p className="text-xs text-gray-500">Saldo</p>
+          <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+            <p className="text-xs text-slate-500">Saldo</p>
             <p className={`text-lg font-semibold ${t.saldo > 0 ? 'text-red-600' : ''}`}>
               {formatearMoneda(t.saldo)}
             </p>
@@ -151,16 +151,16 @@ if (esPresupuesto) {
 
       <div className="mb-6 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
         <div>
-          <span className="text-gray-500">{esTrabajo ? 'Fecha de entrada:' : 'Fecha del presupuesto:'}</span>{' '}
+          <span className="text-slate-500">{esTrabajo ? 'Fecha de entrada:' : 'Fecha del presupuesto:'}</span>{' '}
           {formatearFecha(t.fecha_entrada)}
         </div>
-        <div><span className="text-gray-500">Plazo de entrega:</span> {formatearFecha(t.fecha_maxima)}</div>
+        <div><span className="text-slate-500">Plazo de entrega:</span> {formatearFecha(t.fecha_maxima)}</div>
         {esTrabajo && (
           <>
-            <div><span className="text-gray-500">Fecha de finalización:</span> {formatearFecha(t.fecha_finalizacion)}</div>
-            <div><span className="text-gray-500">Fecha de notificación:</span> {formatearFecha(t.fecha_notificacion ?? null)}</div>
+            <div><span className="text-slate-500">Fecha de finalización:</span> {formatearFecha(t.fecha_finalizacion)}</div>
+            <div><span className="text-slate-500">Fecha de notificación:</span> {formatearFecha(t.fecha_notificacion ?? null)}</div>
             {t.fecha_retiro && (
-              <div><span className="text-gray-500">Fecha de retiro:</span> {formatearFecha(t.fecha_retiro)}</div>
+              <div><span className="text-slate-500">Fecha de retiro:</span> {formatearFecha(t.fecha_retiro)}</div>
             )}
           </>
         )}
@@ -173,7 +173,7 @@ if (esPresupuesto) {
       />
 
       {esPresupuesto && (
-        <div className="rounded-lg border border-gray-200 p-4">
+        <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
           
 <AccionesPresupuesto
   trabajoId={t.id}
@@ -187,7 +187,7 @@ if (esPresupuesto) {
       )}
 
       {esRechazado && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           Este presupuesto fue rechazado y se descartó. Ya no admite cambios.
         </div>
       )}
@@ -219,7 +219,7 @@ if (esPresupuesto) {
 
           <SeccionComprobantes comprobantes={comprobantes ?? []} />
 
-          <div className="rounded-lg border border-gray-200 p-4">
+          <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
             <CambiarEstado trabajoId={t.id} estadoActual={t.estado_operativo} requiereTurno={!!t.requiere_turno} />
           </div>
         </>

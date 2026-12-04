@@ -32,41 +32,41 @@ export default async function DeudasPage() {
   const deudores = [...porCliente.values()].sort((a, b) => b.total - a.total)
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
 
-<h1 className="text-xl font-semibold text-gray-900">Pendientes de pago</h1>
-<p className="text-sm text-gray-500">
+<h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">Pendientes de pago</h1>
+<p className="text-sm text-slate-500">
   Clientes con saldo pendiente. Entrá a cada uno para ver qué trabajos debe y cuánto de cada uno.
 </p>
 
         </div>
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-right">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-right">
           <p className="text-xs text-red-700">Total adeudado</p>
           <p className="text-lg font-semibold text-red-700">{formatearMoneda(totalAdeudado)}</p>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+      <div className="overflow-hidden rounded-2xl border border-white tarjeta-panel bg-white">
+        <table className="min-w-full divide-y divide-slate-100 text-sm">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Cliente</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Teléfono</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Trabajos con deuda</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Total adeudado</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Cliente</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Teléfono</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Trabajos con deuda</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Total adeudado</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {error && (
               <tr><td colSpan={4} className="px-4 py-3 text-red-600">{error}</td></tr>
             )}
             {deudores.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-3 text-gray-500">No hay deudas pendientes. 🎉</td></tr>
+              <tr><td colSpan={4} className="px-4 py-3 text-slate-500">No hay deudas pendientes. 🎉</td></tr>
             )}
             {deudores.map((d) => (
-              <tr key={d.href} className="hover:bg-gray-50">
+              <tr key={d.href} className="hover:bg-slate-50">
                 <td className="px-4 py-2 font-medium">
                   <Link href={d.href} className="hover:underline">{d.nombre}</Link>
                 </td>

@@ -22,12 +22,12 @@ export default async function ConfiguracionPage() {
     await obtenerValorHora()
 
   return (
-    <div className="p-6">
-      <h1 className="mb-1 text-xl font-semibold text-gray-900">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <h1 className="mb-1 border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
         Configuración
       </h1>
 
-      <p className="mb-6 text-sm text-gray-500">
+      <p className="mb-6 text-sm text-slate-500">
         Configuración general del sistema,
         empresa, caja y trabajadores.
       </p>
@@ -36,11 +36,11 @@ export default async function ConfiguracionPage() {
         empresa={empresa ?? null}
       />
 
-      <h2 className="mb-1 mt-8 text-lg font-semibold text-gray-900">
+      <h2 className="mb-1 mt-8 text-lg font-semibold text-slate-900">
         Fichaje y pagos
       </h2>
 
-      <p className="mb-4 text-sm text-gray-500">
+      <p className="mb-4 text-sm text-slate-500">
         Configurá cuánto se paga por cada hora
         trabajada.
       </p>
@@ -49,7 +49,7 @@ export default async function ConfiguracionPage() {
         valorActual={valorHora}
       />
 
-      <h2 className="mb-1 mt-8 text-lg font-semibold text-gray-900">
+      <h2 className="mb-1 mt-8 text-lg font-semibold text-slate-900">
         Alertas de caja
       </h2>
 

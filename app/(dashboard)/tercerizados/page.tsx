@@ -9,32 +9,32 @@ export default async function TercerizadosPage() {
   const { data: tercerizaciones, error } = await listarTercerizaciones()
 
   return (
-    <div className="p-6">
-      <h1 className="mb-6 text-xl font-semibold text-gray-900">Tercerizados</h1>
+    <div className="p-4 sm:p-6 lg:p-8">
+      <h1 className="mb-6 border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">Tercerizados</h1>
 
-      <div className="overflow-hidden rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+      <div className="overflow-hidden rounded-2xl border border-white tarjeta-panel bg-white">
+        <table className="min-w-full divide-y divide-slate-100 text-sm">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Trabajo</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Cliente</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Proveedor</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Código</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Fecha de envío</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Costo</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Estado</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Trabajo</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Cliente</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Proveedor</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Código</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha de envío</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Costo</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Estado</th>
               <th className="px-4 py-2"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {error && (
               <tr><td colSpan={8} className="px-4 py-3 text-red-600">{error}</td></tr>
             )}
             {tercerizaciones?.length === 0 && (
-              <tr><td colSpan={8} className="px-4 py-3 text-gray-500">Sin tercerizaciones registradas.</td></tr>
+              <tr><td colSpan={8} className="px-4 py-3 text-slate-500">Sin tercerizaciones registradas.</td></tr>
             )}
             {tercerizaciones?.map((tc) => (
-              <tr key={tc.id} className="hover:bg-gray-50">
+              <tr key={tc.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2 font-medium">
                   <Link href={`/trabajos/${tc.trabajo_id}`} className="hover:underline">
                     {tc.trabajos?.numero}

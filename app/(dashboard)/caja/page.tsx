@@ -46,9 +46,9 @@ export default async function CajaPage({
   const cajaFisica = ingresosEfectivo - egresosEfectivo
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-gray-900">Caja</h1>
+        <h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">Caja</h1>
         <div className="flex flex-wrap items-center gap-2">
           {administrador && (
             <ExportarExcel
@@ -63,26 +63,26 @@ export default async function CajaPage({
           {administrador && <SelectorMes mesActual={mesFiltro} />}
         </div>
       </div>
-      <p className="mb-6 text-sm text-gray-500">Caja de {nombreMesAnio(mesFiltro)}
+      <p className="mb-6 text-sm text-slate-500">Caja de {nombreMesAnio(mesFiltro)}
         {!administrador && ` · Historial: ${etiquetaTurno(inicioTurno)}`}
       </p>
 
       <div className={`mb-6 grid grid-cols-1 gap-4 ${administrador ? 'sm:grid-cols-3' : 'sm:max-w-xs'}`}>
         {administrador && (
           <>
-            <div className="rounded-lg border border-green-200 bg-green-50 p-4">
+            <div className="rounded-xl border border-green-200 bg-green-50 p-4">
               <p className="text-xs text-green-700">Ingresos (todas las formas)</p>
               <p className="text-lg font-semibold text-green-700">{formatearMoneda(totalIngresos)}</p>
             </div>
-            <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
               <p className="text-xs text-red-700">Egresos (todas las formas)</p>
               <p className="text-lg font-semibold text-red-700">{formatearMoneda(totalEgresos)}</p>
             </div>
           </>
         )}
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <p className="text-xs text-gray-600">Caja física (solo efectivo)</p>
-          <p className={`text-lg font-semibold ${cajaFisica >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
+        <div className="rounded-2xl border border-white bg-white p-4 tarjeta-panel">
+          <p className="text-xs text-slate-600">Caja física (solo efectivo)</p>
+          <p className={`text-lg font-semibold ${cajaFisica >= 0 ? 'text-slate-900' : 'text-red-600'}`}>
             {formatearMoneda(cajaFisica)}
           </p>
         </div>
@@ -103,7 +103,7 @@ export default async function CajaPage({
       <FormularioMovimientoCaja bloqueado={bloqueado} administrador={administrador} />
 
       {solicitudesRetiro.length > 0 && (
-        <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
+        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
           <p className="mb-2 font-medium text-amber-900">Retiros de dinero esperando autorización</p>
           <ul className="space-y-1 text-amber-900">
             {solicitudesRetiro.map((s) => (
@@ -118,25 +118,25 @@ export default async function CajaPage({
         </div>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-white tarjeta-panel bg-white">
+        <table className="min-w-full divide-y divide-slate-100 text-sm">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Día</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Tipo</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Rubro</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Forma</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Concepto</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Trabajo</th>
-              <th className="px-4 py-2 text-right font-medium text-gray-500">Monto</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Día</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Tipo</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Rubro</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Forma</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Concepto</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Trabajo</th>
+              <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Monto</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {error && (
               <tr><td colSpan={7} className="px-4 py-3 text-red-600">{error}</td></tr>
             )}
             {movimientosVisibles?.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-3 text-gray-500">{administrador ? 'Sin movimientos en este mes.' : 'Sin movimientos en este turno.'}</td></tr>
+              <tr><td colSpan={7} className="px-4 py-3 text-slate-500">{administrador ? 'Sin movimientos en este mes.' : 'Sin movimientos en este turno.'}</td></tr>
             )}
             {movimientosVisibles?.map((m) => (
               <FilaMovimientoCaja key={m.id} movimiento={m} bloqueado={bloqueado} administrador={administrador} />

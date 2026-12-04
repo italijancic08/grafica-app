@@ -32,14 +32,14 @@ export default function SeccionComprobantes({ comprobantes }: { comprobantes: Fa
   if (comprobantes.length === 0) return null
 
   return (
-    <div className="mb-6 rounded-lg border border-gray-200 p-4">
-      <h2 className="mb-2 text-sm font-semibold text-gray-900">Comprobantes</h2>
-      <div className="divide-y divide-gray-200">
+    <div className="mb-6 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+      <h2 className="mb-2 text-sm font-semibold text-slate-900">Comprobantes</h2>
+      <div className="divide-y divide-slate-100">
         {comprobantes.map((f) => (
           <div key={f.id} className="flex items-center justify-between py-2 text-sm">
             <div>
               <span className="font-medium">{f.numero ?? '(sin número)'}</span>
-              <span className="ml-2 text-gray-500">
+              <span className="ml-2 text-slate-500">
                 {ETIQUETAS_TIPO_COMPROBANTE[f.tipo_comprobante]} · {formatearFecha(f.fecha)} · {formatearMoneda(f.monto)}
               </span>
             </div>
@@ -47,12 +47,12 @@ export default function SeccionComprobantes({ comprobantes }: { comprobantes: Fa
               <button
                 onClick={() => handleDescargar(f)}
                 disabled={descargando === f.id}
-                className="text-xs font-medium text-gray-600 hover:underline disabled:opacity-50"
+                className="text-xs font-medium text-slate-600 hover:underline disabled:opacity-50"
               >
                 {descargando === f.id ? 'Generando link...' : 'Descargar PDF'}
               </button>
             ) : (
-              <span className="text-xs text-gray-400">PDF no disponible</span>
+              <span className="text-xs text-slate-400">PDF no disponible</span>
             )}
           </div>
         ))}

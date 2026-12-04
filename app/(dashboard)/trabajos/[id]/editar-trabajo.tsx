@@ -129,23 +129,23 @@ export default function EditarTrabajo({
 
   if (editando) {
     return (
-      <div className="mb-6 rounded-lg border border-gray-200 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-gray-900">
+      <div className="mb-6 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+        <h2 className="mb-3 text-sm font-semibold text-slate-900">
           {esPresupuesto ? 'Editar presupuesto' : 'Editar trabajo'}
         </h2>
         <form onSubmit={handleGuardar} className="space-y-3">
           {esPresupuesto && (
             <div className="max-w-xl">
-              <label className="mb-1 block text-xs font-medium text-gray-700">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Cliente
-                <span className="ml-1 font-normal text-gray-400">(opcional si elegís una empresa)</span>
+                <span className="ml-1 font-normal text-slate-400">(opcional si elegís una empresa)</span>
               </label>
               <SelectorCliente clientes={clientes} clienteId={clienteForm} onChange={setClienteForm} />
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Ingresa por parte de</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Ingresa por parte de</label>
             <SelectorEmpresa
               empresas={empresas}
               valor={empresaForm}
@@ -153,17 +153,17 @@ export default function EditarTrabajo({
               etiquetaVacia={clienteForm ? 'El cliente (a su nombre)' : 'Seleccionar empresa...'}
               destacadaId={clientes.find((c) => c.id === clienteForm)?.empresa_cliente_id ?? undefined}
               permitirCrear
-              className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm sm:w-80"
+              className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm sm:w-80 bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Rubro</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Rubro</label>
             <select
               required={!esPresupuesto}
               value={rubroForm}
               onChange={(e) => setRubroForm(e.target.value as RubroTrabajo)}
-              className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm sm:w-80"
+              className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm sm:w-80 bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             >
               <option value="">{esPresupuesto ? 'Sin definir' : 'Seleccionar rubro...'}</option>
               {Object.entries(ETIQUETAS_RUBRO_TRABAJO).map(([valor, etiqueta]) => (
@@ -173,28 +173,28 @@ export default function EditarTrabajo({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Descripción</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Descripción</label>
             <textarea
               required
               value={descripcionForm}
               onChange={(e) => setDescripcionForm(e.target.value)}
               rows={3}
-              className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
 
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Plazo de entrega</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Plazo de entrega</label>
               <input
                 type="date"
                 value={fechaMaximaForm}
                 onChange={(e) => setFechaMaximaForm(e.target.value)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Precio
               </label>
               <input
@@ -204,32 +204,32 @@ export default function EditarTrabajo({
                 required={!esPresupuesto}
                 value={precioFinalForm}
                 onChange={(e) => setPrecioFinalForm(e.target.value)}
-                className="w-36 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="w-36 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Ancho (cm)</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Ancho (cm)</label>
               <input
                 type="number"
                 step="0.1"
                 min="0"
                 value={anchoForm}
                 onChange={(e) => setAnchoForm(e.target.value)}
-                className="w-24 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="w-24 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Largo (cm)</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Largo (cm)</label>
               <input
                 type="number"
                 step="0.1"
                 min="0"
                 value={largoForm}
                 onChange={(e) => setLargoForm(e.target.value)}
-                className="w-24 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="w-24 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
-            {m2 !== null && <p className="pb-2 text-sm text-gray-500">= {m2.toFixed(2)} m²</p>}
+            {m2 !== null && <p className="pb-2 text-sm text-slate-500">= {m2.toFixed(2)} m²</p>}
           </div>
 
           <CamposDescuento
@@ -247,7 +247,7 @@ export default function EditarTrabajo({
             <button
               type="submit"
               disabled={cargando}
-              className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
             >
               {cargando ? 'Guardando...' : 'Guardar cambios'}
             </button>
@@ -255,7 +255,7 @@ export default function EditarTrabajo({
               type="button"
               onClick={handleCancelar}
               disabled={cargando}
-              className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium hover:bg-gray-50"
+              className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium hover:bg-slate-50 transition-colors"
             >
               Cancelar
             </button>
@@ -266,25 +266,25 @@ export default function EditarTrabajo({
   }
 
   return (
-    <div className="mb-6 rounded-lg border border-gray-200 p-4">
+    <div className="mb-6 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-gray-900">
+        <h2 className="text-sm font-semibold text-slate-900">
           Descripción
-          <span className="ml-2 font-normal text-gray-500">
+          <span className="ml-2 font-normal text-slate-500">
             · {rubro ? ETIQUETAS_RUBRO_TRABAJO[rubro] : 'Rubro sin definir'}
           </span>
         </h2>
         {puedeEditar && (
           <button
             onClick={() => setEditando(true)}
-            className="text-xs font-medium text-gray-600 hover:underline"
+            className="text-xs font-medium text-slate-600 hover:underline"
           >
             Editar
           </button>
         )}
       </div>
-      <p className="text-sm text-gray-700">{descripcion}</p>
-      <p className="mt-2 text-xs text-gray-400">
+      <p className="text-sm text-slate-700">{descripcion}</p>
+      <p className="mt-2 text-xs text-slate-400">
         {esPresupuesto ? 'Precio' : 'Precio final'}:{' '}
         {precioFinal > 0 ? formatearMoneda(precioFinal) : 'Sin definir'}
         {textoDescuento ? ` (${textoDescuento})` : ''}

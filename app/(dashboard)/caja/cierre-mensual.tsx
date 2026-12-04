@@ -26,9 +26,9 @@ export default function CierreMensualControl({
 
   if (cierre?.cerrado) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm">
-        <p className="font-medium text-gray-900">Este mes está cerrado.</p>
-        <p className="text-gray-600">
+      <div className="rounded-2xl border border-white bg-white p-4 text-sm tarjeta-panel">
+        <p className="font-medium text-slate-900">Este mes está cerrado.</p>
+        <p className="text-slate-600">
           Ingresos: {formatearMoneda(cierre.total_ingresos)} · Egresos: {formatearMoneda(cierre.total_egresos)} · Saldo: {formatearMoneda(cierre.saldo)}
         </p>
       </div>
@@ -41,11 +41,11 @@ export default function CierreMensualControl({
         <button
           disabled
           title="Se habilita cuando termine el mes"
-          className="cursor-not-allowed rounded-md bg-gray-300 px-4 py-1.5 text-sm font-medium text-gray-500"
+          className="cursor-not-allowed rounded-xl bg-slate-300 px-4 py-1.5 text-sm font-medium text-slate-500"
         >
           Cerrar este mes
         </button>
-        <p className="mt-1 text-xs text-gray-500">Podés cerrar este mes recién cuando termine.</p>
+        <p className="mt-1 text-xs text-slate-500">Podés cerrar este mes recién cuando termine.</p>
       </div>
     )
   }
@@ -71,11 +71,11 @@ export default function CierreMensualControl({
   }
 
   return (
-    <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
+    <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4">
       {!confirmando ? (
         <button
           onClick={() => setConfirmando(true)}
-          className="rounded-md bg-yellow-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-yellow-800"
+          className="rounded-xl bg-yellow-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-yellow-800"
         >
           Cerrar este mes
         </button>
@@ -90,14 +90,14 @@ export default function CierreMensualControl({
             <button
               onClick={handleCerrar}
               disabled={cargando}
-              className="rounded-md bg-yellow-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-yellow-800 disabled:opacity-50"
+              className="rounded-xl bg-yellow-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-yellow-800 disabled:opacity-50"
             >
               {cargando ? 'Cerrando...' : 'Confirmar cierre'}
             </button>
             <button
               onClick={() => setConfirmando(false)}
               disabled={cargando}
-              className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
             >
               Cancelar
             </button>

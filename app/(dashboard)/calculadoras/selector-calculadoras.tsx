@@ -10,11 +10,11 @@ export default function SelectorCalculadoras({ materiales }: { materiales: Mater
 
   return (
     <div>
-      <div className="mb-4 flex gap-2 border-b border-gray-200">
+      <div className="mb-4 flex gap-2 border-b border-slate-200">
         <button
           onClick={() => setTab('materiales')}
           className={`border-b-2 px-4 py-2 text-sm font-medium ${
-            tab === 'materiales' ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500'
+            tab === 'materiales' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'
           }`}
         >
           Materiales
@@ -22,7 +22,7 @@ export default function SelectorCalculadoras({ materiales }: { materiales: Mater
         <button
           onClick={() => setTab('precio')}
           className={`border-b-2 px-4 py-2 text-sm font-medium ${
-            tab === 'precio' ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500'
+            tab === 'precio' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'
           }`}
         >
           Precio del trabajo

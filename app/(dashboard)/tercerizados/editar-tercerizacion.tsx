@@ -73,7 +73,7 @@ export default function EditarTercerizacion({
       <button
         type="button"
         onClick={() => setAbierto(true)}
-        className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
       >
         <Pencil size={13} />
         Editar
@@ -84,7 +84,7 @@ export default function EditarTercerizacion({
           <div className="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl">
 
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-slate-900">
                 Editar tercerización
               </h2>
 
@@ -93,7 +93,7 @@ export default function EditarTercerizacion({
                 onClick={cerrar}
                 disabled={cargando}
                 aria-label="Cerrar"
-                className="rounded-md p-1 text-gray-500 hover:bg-gray-100"
+                className="rounded-xl p-1 text-slate-500 hover:bg-slate-100"
               >
                 <X size={20} />
               </button>
@@ -101,7 +101,7 @@ export default function EditarTercerizacion({
 
             <form onSubmit={guardar} className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1 block text-sm font-medium text-slate-700">
                   Proveedor
                 </label>
                 <input
@@ -109,12 +109,12 @@ export default function EditarTercerizacion({
                   minLength={2}
                   value={proveedor}
                   onChange={(e) => setProveedor(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1 block text-sm font-medium text-slate-700">
                   Fecha de envío
                 </label>
                 <input
@@ -122,39 +122,39 @@ export default function EditarTercerizacion({
                   required
                   value={fechaEnvio}
                   onChange={(e) => setFechaEnvio(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
 
               {tercerizacion.estado === 'VUELTO' && (
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
                     Fecha real de regreso
                   </label>
                   <input
                     type="date"
                     value={fechaReal}
                     onChange={(e) => setFechaReal(e.target.value)}
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                   />
                 </div>
               )}
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1 block text-sm font-medium text-slate-700">
                   Código de seguimiento{' '}
-                  <span className="font-normal text-gray-400">(opcional)</span>
+                  <span className="font-normal text-slate-400">(opcional)</span>
                 </label>
                 <input
                   maxLength={100}
                   value={codigo}
                   onChange={(e) => setCodigo(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
+                <label className="mb-1 block text-sm font-medium text-slate-700">
                   Costo de tercerización
                 </label>
                 <input
@@ -163,22 +163,22 @@ export default function EditarTercerizacion({
                   step="0.01"
                   value={costo}
                   onChange={(e) => setCosto(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
 
               {error && (
-                <p className="rounded-md bg-red-50 p-3 text-sm text-red-600">
+                <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
                   {error}
                 </p>
               )}
 
-              <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
+              <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
                 <button
                   type="button"
                   onClick={cerrar}
                   disabled={cargando}
-                  className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50 transition-colors"
                 >
                   Cancelar
                 </button>
@@ -186,7 +186,7 @@ export default function EditarTercerizacion({
                 <button
                   type="submit"
                   disabled={cargando}
-                  className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+                  className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
                 >
                   {cargando ? 'Guardando...' : 'Guardar cambios'}
                 </button>

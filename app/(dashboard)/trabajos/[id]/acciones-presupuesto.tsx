@@ -113,12 +113,12 @@ export default function AccionesPresupuesto({
 
   return (
     <div>
-      <div className="mb-5 rounded-md border border-gray-200 bg-gray-50 p-3">
-        <p className="mb-2 text-sm font-medium text-gray-700">Envío del presupuesto</p>
+      <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <p className="mb-2 text-sm font-medium text-slate-700">Envío del presupuesto</p>
 
         {fechaEnvio ? (
           <>
-            <p className="text-sm text-gray-900">
+            <p className="text-sm text-slate-900">
               Presupuesto enviado el{' '}
               <span className="font-semibold">{formatearFecha(fechaEnvio)}</span>
             </p>
@@ -134,7 +134,7 @@ export default function AccionesPresupuesto({
               type="button"
               onClick={() => guardarEnvio(null)}
               disabled={cargando}
-              className="mt-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-white disabled:opacity-50"
+              className="mt-2 rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-white disabled:opacity-50 transition-colors"
             >
               Quitar envío
             </button>
@@ -142,19 +142,19 @@ export default function AccionesPresupuesto({
         ) : (
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Fecha de envío</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Fecha de envío</label>
               <input
                 type="date"
                 value={fechaEnvioInput}
                 onChange={(e) => setFechaEnvioInput(e.target.value)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
             <button
               type="button"
               onClick={() => guardarEnvio(fechaEnvioInput)}
               disabled={cargando || !fechaEnvioInput}
-              className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
             >
               {cargando ? 'Guardando...' : 'Marcar presupuesto enviado'}
             </button>
@@ -162,17 +162,17 @@ export default function AccionesPresupuesto({
         )}
       </div>
 
-      <p className="mb-1 text-sm font-medium text-gray-700">
+      <p className="mb-1 text-sm font-medium text-slate-700">
         Respuesta del cliente
       </p>
 
-      <p className="mb-3 text-xs text-gray-500">
+      <p className="mb-3 text-xs text-slate-500">
         Si el cliente acepta, el presupuesto pasa a ser un trabajo
         y sigue el flujo normal. Si lo rechaza, se descarta.
       </p>
 
       {esGratuito && (
-        <p className="mb-3 rounded-md bg-green-50 p-3 text-sm font-medium text-green-700">
+        <p className="mb-3 rounded-xl bg-green-50 p-3 text-sm font-medium text-green-700">
           Trabajo gratuito autorizado. Este presupuesto puede
           aceptarse con un precio final de $0.
         </p>
@@ -189,7 +189,7 @@ export default function AccionesPresupuesto({
         <button
           onClick={handleAceptar}
           disabled={cargando || !puedeAceptar}
-          className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
         >
           {cargando ? 'Procesando...' : 'Aceptar presupuesto'}
         </button>
@@ -198,7 +198,7 @@ export default function AccionesPresupuesto({
           <button
             onClick={() => setConfirmandoRechazo(true)}
             disabled={cargando}
-            className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+            className="rounded-xl border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
           >
             Rechazar
           </button>
@@ -207,7 +207,7 @@ export default function AccionesPresupuesto({
             <button
               onClick={handleRechazar}
               disabled={cargando}
-              className="rounded-md bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+              className="rounded-xl bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
             >
               Confirmar rechazo
             </button>
@@ -215,7 +215,7 @@ export default function AccionesPresupuesto({
             <button
               onClick={() => setConfirmandoRechazo(false)}
               disabled={cargando}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
             >
               Cancelar
             </button>

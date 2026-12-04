@@ -58,31 +58,31 @@ export default function LiquidarPeriodo() {
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <h2 className="text-sm font-semibold text-gray-900">Liquidar un período</h2>
-      <p className="mb-3 mt-1 text-xs text-gray-500">
+    <div className="rounded-2xl border border-white bg-white p-4 tarjeta-panel">
+      <h2 className="text-sm font-semibold text-slate-900">Liquidar un período</h2>
+      <p className="mb-3 mt-1 text-xs text-slate-500">
         Elegí desde qué día hasta qué día querés liquidar (los dos días incluidos).
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Desde</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Desde</label>
           <input
             type="date"
             value={desde}
             onChange={(e) => setDesde(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Hasta</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Hasta</label>
           <input
             type="date"
             value={hasta}
             max={fechaHoyArgentina()}
             onChange={(e) => setHasta(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
 
@@ -90,7 +90,7 @@ export default function LiquidarPeriodo() {
           type="button"
           onClick={() => liquidar()}
           disabled={cargando || !desde || !hasta}
-          className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
         >
           {cargando ? 'Liquidando...' : 'Liquidar período'}
         </button>
@@ -98,7 +98,7 @@ export default function LiquidarPeriodo() {
 
       {aviso && (
         <div
-          className={`mt-3 rounded-md p-3 text-sm ${
+          className={`mt-3 rounded-xl p-3 text-sm ${
             aviso.tipo === 'ok' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'
           }`}
         >
@@ -109,7 +109,7 @@ export default function LiquidarPeriodo() {
               type="button"
               onClick={() => liquidar({ confirmarSolapamiento: true })}
               disabled={cargando}
-              className="mt-2 rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+              className="mt-2 rounded-xl border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
             >
               Liquidar de todas formas
             </button>
@@ -120,7 +120,7 @@ export default function LiquidarPeriodo() {
               type="button"
               onClick={() => liquidar({ permitirIncompleta: true, confirmarSolapamiento: true })}
               disabled={cargando}
-              className="mt-2 rounded-md border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+              className="mt-2 rounded-xl border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
             >
               Liquidar igual (sin contar los fichajes abiertos)
             </button>

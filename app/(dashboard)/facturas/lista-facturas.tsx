@@ -158,7 +158,7 @@ export default function ListaFacturas({
 
   if (facturas.length === 0) {
     return (
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-slate-500">
         Todavía no se generó ningún comprobante.
       </p>
     )
@@ -171,7 +171,7 @@ export default function ListaFacturas({
         <button
           onClick={handleRegenerarTodos}
           disabled={regenerandoTodos}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors"
         >
           {regenerandoTodos
             ? 'Actualizando comprobantes...'
@@ -186,7 +186,7 @@ export default function ListaFacturas({
       </p>
     )}
 
-    <div className="divide-y divide-gray-200 rounded-lg border border-gray-200">
+    <div className="divide-y divide-slate-100 rounded-2xl border border-white tarjeta-panel bg-white">
       {facturas.map((f) => {
         const trabajo = Array.isArray(
           f.trabajos
@@ -211,7 +211,7 @@ export default function ListaFacturas({
                   '(sin número)'}
               </p>
 
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-slate-500">
                 {
                   ETIQUETAS_TIPO_COMPROBANTE[
                     f.tipo_comprobante
@@ -239,14 +239,14 @@ export default function ListaFacturas({
                   disabled={
                     descargando === f.id
                   }
-                  className="whitespace-nowrap text-xs font-medium text-gray-600 hover:underline disabled:opacity-50"
+                  className="whitespace-nowrap text-xs font-medium text-slate-600 hover:underline disabled:opacity-50"
                 >
                   {descargando === f.id
                     ? 'Generando link...'
                     : 'Descargar PDF'}
                 </button>
               ) : (
-                <span className="whitespace-nowrap text-xs text-gray-400">
+                <span className="whitespace-nowrap text-xs text-slate-400">
                   PDF no disponible
                 </span>
               )}
@@ -259,7 +259,7 @@ export default function ListaFacturas({
                   regenerando === f.id ||
                   regenerandoTodos
                 }
-                className="whitespace-nowrap text-xs font-medium text-gray-600 hover:underline disabled:opacity-50"
+                className="whitespace-nowrap text-xs font-medium text-slate-600 hover:underline disabled:opacity-50"
               >
                 {regenerando === f.id
                   ? 'Actualizando...'

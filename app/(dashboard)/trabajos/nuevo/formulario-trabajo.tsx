@@ -90,19 +90,19 @@ export default function FormularioTrabajo({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6">
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-4 rounded-2xl border border-white bg-white p-6 tarjeta-panel">
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label className="mb-1 block text-sm font-medium text-slate-700">
           Cliente
-          <span className="ml-1 font-normal text-gray-400">(opcional si elegís una empresa)</span>
+          <span className="ml-1 font-normal text-slate-400">(opcional si elegís una empresa)</span>
         </label>
         <SelectorCliente clientes={clientes} clienteId={clienteId} onChange={setClienteId} />
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
+        <label className="mb-1 block text-sm font-medium text-slate-700">
           Ingresa por parte de
-          <span className="ml-1 font-normal text-gray-400">
+          <span className="ml-1 font-normal text-slate-400">
             {clienteId ? '(opcional)' : '(obligatorio si no elegís un cliente)'}
           </span>
         </label>
@@ -113,31 +113,31 @@ export default function FormularioTrabajo({
           etiquetaVacia={clienteId ? 'El cliente (a su nombre)' : 'Seleccionar empresa...'}
           destacadaId={empresaDelCliente}
           permitirCrear
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Rubro <span className="font-normal text-gray-400">(se puede definir más adelante)</span></label>
-        <select value={rubro} onChange={(e) => setRubro(e.target.value as RubroTrabajo)} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+        <label className="mb-1 block text-sm font-medium text-slate-700">Rubro <span className="font-normal text-slate-400">(se puede definir más adelante)</span></label>
+        <select value={rubro} onChange={(e) => setRubro(e.target.value as RubroTrabajo)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10">
           <option value="">Sin definir</option>
           {Object.entries(ETIQUETAS_RUBRO_TRABAJO).map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
         </select>
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Descripción del trabajo</label>
-        <textarea required minLength={3} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} rows={3} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+        <label className="mb-1 block text-sm font-medium text-slate-700">Descripción del trabajo</label>
+        <textarea required minLength={3} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} rows={3} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10" />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Plazo de entrega</label>
-          <input type="date" value={fechaMaxima} onChange={(e) => setFechaMaxima(e.target.value)} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+          <label className="mb-1 block text-sm font-medium text-slate-700">Plazo de entrega</label>
+          <input type="date" value={fechaMaxima} onChange={(e) => setFechaMaxima(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10" />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Precio <span className="font-normal text-gray-400">(opcional)</span></label>
-          <input type="number" step="0.01" min="0" value={precioFinal} onChange={(e) => setPrecioFinal(e.target.value)} className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+          <label className="mb-1 block text-sm font-medium text-slate-700">Precio <span className="font-normal text-slate-400">(opcional)</span></label>
+          <input type="number" step="0.01" min="0" value={precioFinal} onChange={(e) => setPrecioFinal(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10" />
         </div>
       </div>
 
@@ -150,32 +150,32 @@ export default function FormularioTrabajo({
       />
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Medidas (opcional)</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700">Medidas (opcional)</label>
         <div className="flex items-end gap-3">
-          <div><label className="mb-1 block text-xs text-gray-500">Ancho (cm)</label><input type="number" step="0.1" min="0" value={anchoCm} onChange={(e) => setAnchoCm(e.target.value)} className="w-28 rounded-md border border-gray-300 px-3 py-2 text-sm" /></div>
-          <div><label className="mb-1 block text-xs text-gray-500">Largo (cm)</label><input type="number" step="0.1" min="0" value={largoCm} onChange={(e) => setLargoCm(e.target.value)} className="w-28 rounded-md border border-gray-300 px-3 py-2 text-sm" /></div>
-          {m2 !== null && <p className="pb-2 text-sm text-gray-500">= {m2.toFixed(2)} m²</p>}
+          <div><label className="mb-1 block text-xs text-slate-500">Ancho (cm)</label><input type="number" step="0.1" min="0" value={anchoCm} onChange={(e) => setAnchoCm(e.target.value)} className="w-28 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10" /></div>
+          <div><label className="mb-1 block text-xs text-slate-500">Largo (cm)</label><input type="number" step="0.1" min="0" value={largoCm} onChange={(e) => setLargoCm(e.target.value)} className="w-28 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10" /></div>
+          {m2 !== null && <p className="pb-2 text-sm text-slate-500">= {m2.toFixed(2)} m²</p>}
         </div>
       </div>
 
-      <div className="rounded-md border border-gray-200 p-4">
-        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-800">
-          <input type="checkbox" checked={requiereTurno} onChange={(e) => setRequiereTurno(e.target.checked)} className="h-4 w-4 rounded border-gray-300" />
+      <div className="rounded-xl border border-slate-200 p-4">
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+          <input type="checkbox" checked={requiereTurno} onChange={(e) => setRequiereTurno(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
           ¿Es con turno?
         </label>
         {requiereTurno && <div className="mt-4 space-y-3">
-          <p className="text-xs text-gray-500">Fecha, hora e instalador se pueden completar después de hablar con el cliente.</p>
+          <p className="text-xs text-slate-500">Fecha, hora e instalador se pueden completar después de hablar con el cliente.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div><label className="mb-1 block text-xs font-medium text-gray-600">Día (opcional)</label><input type="date" value={turnoFecha} onChange={(e) => setTurnoFecha(e.target.value)} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-gray-600">Hora (opcional)</label><input type="time" value={turnoHora} onChange={(e) => setTurnoHora(e.target.value)} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-gray-600">Instalador (opcional)</label><select value={instaladorId} onChange={(e) => setInstaladorId(e.target.value)} className="w-full rounded-md border border-gray-300 px-2 py-2 text-sm"><option value="">Sin asignar</option>{instaladores.map((i) => <option key={i.id} value={i.id}>{i.nombre}</option>)}</select></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Día (opcional)</label><input type="date" value={turnoFecha} onChange={(e) => setTurnoFecha(e.target.value)} className="w-full rounded-xl border border-slate-200 px-2 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Hora (opcional)</label><input type="time" value={turnoHora} onChange={(e) => setTurnoHora(e.target.value)} className="w-full rounded-xl border border-slate-200 px-2 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Instalador (opcional)</label><select value={instaladorId} onChange={(e) => setInstaladorId(e.target.value)} className="w-full rounded-xl border border-slate-200 px-2 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"><option value="">Sin asignar</option>{instaladores.map((i) => <option key={i.id} value={i.id}>{i.nombre}</option>)}</select></div>
           </div>
           {instaladores.length === 0 && <p className="text-xs text-amber-700">Todavía no hay instaladores cargados. Podés agregarlos desde Turnos.</p>}
         </div>}
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <button type="submit" disabled={cargando} className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">{cargando ? 'Guardando...' : 'Guardar presupuesto'}</button>
+      <button type="submit" disabled={cargando} className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors">{cargando ? 'Guardando...' : 'Guardar presupuesto'}</button>
     </form>
   )
 }

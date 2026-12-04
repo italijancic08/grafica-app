@@ -16,13 +16,13 @@ export default function FiltrosAuditoria({ usuarios }: { usuarios: Usuario[] }) 
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 p-4">
+    <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Usuario</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Usuario</label>
         <select
           defaultValue={searchParams.get('usuario') ?? ''}
           onChange={(e) => actualizarFiltro('usuario', e.target.value)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         >
           <option value="">Todos</option>
           {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}
@@ -30,11 +30,11 @@ export default function FiltrosAuditoria({ usuarios }: { usuarios: Usuario[] }) 
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Acción</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Acción</label>
         <select
           defaultValue={searchParams.get('accion') ?? ''}
           onChange={(e) => actualizarFiltro('accion', e.target.value)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         >
           <option value="">Todas</option>
           {Object.entries(ETIQUETAS_ACCION).map(([valor, etiqueta]) => (
@@ -44,11 +44,11 @@ export default function FiltrosAuditoria({ usuarios }: { usuarios: Usuario[] }) 
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Entidad</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Entidad</label>
         <select
           defaultValue={searchParams.get('entidad') ?? ''}
           onChange={(e) => actualizarFiltro('entidad', e.target.value)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         >
           <option value="">Todas</option>
           {Object.entries(ETIQUETAS_ENTIDAD).map(([valor, etiqueta]) => (
@@ -58,22 +58,22 @@ export default function FiltrosAuditoria({ usuarios }: { usuarios: Usuario[] }) 
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Desde</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Desde</label>
         <input
           type="date"
           defaultValue={searchParams.get('desde') ?? ''}
           onChange={(e) => actualizarFiltro('desde', e.target.value)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Hasta</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Hasta</label>
         <input
           type="date"
           defaultValue={searchParams.get('hasta') ?? ''}
           onChange={(e) => actualizarFiltro('hasta', e.target.value)}
-          className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         />
       </div>
     </div>

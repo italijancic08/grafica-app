@@ -103,13 +103,13 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
     estado.solicitud?.estado !== 'APROBADA'
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-semibold text-gray-900">Fichaje de entrada y salida de personal</h1>
-        <p className="mt-1 text-sm text-gray-500">Hola, {estado.usuario.nombre}.</p>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white bg-white p-6 shadow-xl">
+        <h1 className="border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">Fichaje de entrada y salida de personal</h1>
+        <p className="mt-1 text-sm text-slate-500">Hola, {estado.usuario.nombre}.</p>
 
         {aviso && !mostrarPanelCorte && (
-          <div className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
             <p className="font-semibold">Tu fichaje se cortó automáticamente a las {hora(aviso.salida)}.</p>
             <button type="button" onClick={entendiAviso} className="mt-2 text-xs font-medium underline">
               Entendido
@@ -120,32 +120,32 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
         {resultado ? (
           <div className="mt-5 space-y-3">
             {resultado.auditoria && (
-              <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+              <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
                 Fichaje fuera de horario: sujeto a auditoría.
               </p>
             )}
             {resultado.caja && (
-              <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+              <p className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
                 La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.
               </p>
             )}
             <button
               type="button"
               onClick={() => router.refresh()}
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800"
+              className="w-full rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white hover:bg-navy-700 transition-colors"
             >
               Continuar
             </button>
           </div>
         ) : estado.solicitud?.estado === 'PENDIENTE' ? (
-          <p className="mt-5 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+          <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
             Tu pedido para fichar fuera de horario está esperando la autorización de un administrador.
             Cuando lo apruebe, volvé a entrar a esta pantalla.
           </p>
         ) : estado.turnoActual || estado.solicitud?.estado === 'APROBADA' ? (
           <div className="mt-5">
             {estado.solicitud?.estado === 'APROBADA' && !estado.turnoActual && (
-              <p className="mb-3 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+              <p className="mb-3 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
                 Un administrador autorizó tu fichaje fuera de horario. Quedará sujeto a auditoría y no se corta
                 automáticamente.
               </p>
@@ -154,43 +154,43 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
               type="button"
               onClick={() => setDialogo('entrada')}
               disabled={procesando}
-              className="w-full rounded-md bg-green-600 px-4 py-4 text-base font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+              className="w-full rounded-xl bg-green-600 px-4 py-4 text-base font-semibold text-white hover:bg-green-700 disabled:opacity-50"
             >
               Marcar entrada
             </button>
             {estado.turnoActual && (
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-xs text-slate-500">
                 Turno {estado.turnoActual.etiqueta}: el fichaje se corta solo a las {hora(estado.turnoActual.fin)}.
               </p>
             )}
           </div>
         ) : mostrarPanelCorte && aviso ? (
           <div className="mt-5">
-            <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+            <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
               Corte automático: tu fichaje se cortó a las {hora(aviso.salida)}.
             </p>
             <button
               type="button"
               onClick={() => setDialogo('salida')}
               disabled={procesando}
-              className="mt-4 w-full rounded-md bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+              className="mt-4 w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
             >
               Fichar salida
             </button>
             <button
               type="button"
               onClick={() => setPidiendo(true)}
-              className="mt-2 w-full rounded-md border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
             >
               Solicitar tiempo extra
             </button>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-slate-500">
               Al fichar la salida se hace el control de caja. El tiempo extra necesita la autorización de un administrador.
             </p>
           </div>
         ) : pidiendo ? (
           <div className="mt-5">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-slate-700">
               Motivo por el cual necesitás fichar fuera de horario
             </label>
             <textarea
@@ -198,33 +198,33 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
               onChange={(e) => setMotivo(e.target.value)}
               maxLength={300}
               rows={3}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
-            <p className="mt-1 text-xs text-gray-500">Un administrador tiene que autorizarlo. Queda sujeto a auditoría.</p>
+            <p className="mt-1 text-xs text-slate-500">Un administrador tiene que autorizarlo. Queda sujeto a auditoría.</p>
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
                 onClick={pedirAutorizacion}
                 disabled={procesando || motivo.trim().length < 5}
-                className="flex-1 rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="flex-1 rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-colors"
               >
                 {procesando ? 'Enviando…' : 'Enviar pedido'}
               </button>
-              <button type="button" onClick={() => setPidiendo(false)} className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700">
+              <button type="button" onClick={() => setPidiendo(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-700 bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10">
                 Volver
               </button>
             </div>
           </div>
         ) : (
           <div className="mt-5">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-slate-700">
               Estás fuera del horario de fichaje (9 a 12 y 17 a 20, de lunes a viernes). Para usar el sistema
               hace falta que un administrador lo autorice.
             </p>
             <button
               type="button"
               onClick={() => setPidiendo(true)}
-              className="mt-3 w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800"
+              className="mt-3 w-full rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white hover:bg-navy-700 transition-colors"
             >
               Fichar fuera de horario
             </button>
@@ -233,8 +233,8 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
 
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
-        <form action={cerrarSesion} className="mt-6 border-t border-gray-100 pt-4 text-center">
-          <button type="submit" className="text-sm text-gray-500 hover:text-gray-700">
+        <form action={cerrarSesion} className="mt-6 border-t border-slate-100 pt-4 text-center">
+          <button type="submit" className="text-sm text-slate-500 hover:text-slate-700">
             Cerrar sesión
           </button>
         </form>

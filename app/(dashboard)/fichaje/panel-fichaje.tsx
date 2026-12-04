@@ -97,8 +97,8 @@ export default function PanelFichaje() {
 
   if (cargando) {
     return (
-      <div className="mt-6 rounded-lg border border-gray-200 bg-white p-6">
-        <p className="text-sm text-gray-500">
+      <div className="mt-6 rounded-2xl border border-white bg-white p-6 tarjeta-panel">
+        <p className="text-sm text-slate-500">
           Cargando fichaje...
         </p>
       </div>
@@ -106,10 +106,10 @@ export default function PanelFichaje() {
   }
 
   return (
-    <div className="mt-6 rounded-lg border border-gray-200 bg-white p-6">
+    <div className="mt-6 rounded-2xl border border-white bg-white p-6 tarjeta-panel">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Estado actual
           </p>
 
@@ -119,7 +119,7 @@ export default function PanelFichaje() {
                 Jornada en curso
               </p>
 
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-slate-500">
                 Entrada registrada:{' '}
                 {new Date(
                   abierto.entrada
@@ -128,11 +128,11 @@ export default function PanelFichaje() {
             </>
           ) : (
             <>
-              <p className="mt-1 text-lg font-semibold text-gray-900">
+              <p className="mt-1 text-lg font-semibold text-slate-900">
                 Sin jornada activa
               </p>
 
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-slate-500">
                 Todavía no registraste tu entrada.
               </p>
             </>
@@ -145,7 +145,7 @@ export default function PanelFichaje() {
               type="button"
               onClick={() => setDialogo('entrada')}
               disabled={procesando}
-              className="rounded-md bg-green-600 px-6 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+              className="rounded-xl bg-green-600 px-6 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
             >
               {procesando
                 ? 'Registrando...'
@@ -156,7 +156,7 @@ export default function PanelFichaje() {
               type="button"
               onClick={() => setDialogo('salida')}
               disabled={procesando}
-              className="rounded-md bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              className="rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
             >
               {procesando
                 ? 'Registrando...'

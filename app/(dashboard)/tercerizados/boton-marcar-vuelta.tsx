@@ -28,7 +28,7 @@ export default function BotonMarcarVuelta({
     <button
       onClick={handleClick}
       disabled={cargando}
-      className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium hover:bg-gray-50 disabled:opacity-50"
+      className="rounded-xl border border-slate-200 px-2 py-1 text-xs font-medium hover:bg-slate-50 disabled:opacity-50 transition-colors"
     >
       {cargando ? '...' : 'Marcar vuelta'}
     </button>

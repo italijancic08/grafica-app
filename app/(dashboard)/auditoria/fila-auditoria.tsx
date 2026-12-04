@@ -41,8 +41,8 @@ function DetalleAuditoria({ detalle }: { detalle: Record<string, unknown> }) {
         if (valor !== null && typeof valor === 'object' && !Array.isArray(valor)) {
           return (
             <div key={clave}>
-              <dt className="text-xs font-semibold text-gray-600">{formatearClave(clave)}</dt>
-              <dd className="ml-3 border-l border-gray-200 pl-2">
+              <dt className="text-xs font-semibold text-slate-600">{formatearClave(clave)}</dt>
+              <dd className="ml-3 border-l border-slate-200 pl-2">
                 <DetalleAuditoria detalle={valor as Record<string, unknown>} />
               </dd>
             </div>
@@ -50,8 +50,8 @@ function DetalleAuditoria({ detalle }: { detalle: Record<string, unknown> }) {
         }
         return (
           <div key={clave} className="flex gap-1 text-xs">
-            <dt className="font-medium text-gray-600">{formatearClave(clave)}:</dt>
-            <dd className="text-gray-800">{formatearValor(clave, valor)}</dd>
+            <dt className="font-medium text-slate-600">{formatearClave(clave)}:</dt>
+            <dd className="text-slate-800">{formatearValor(clave, valor)}</dd>
           </div>
         )
       })}
@@ -65,18 +65,18 @@ export default function FilaAuditoria({ registro }: { registro: RegistroConUsuar
 
   return (
     <tr className="align-top">
-      <td className="whitespace-nowrap px-4 py-2 text-gray-600">{formatearFechaHora(registro.fecha)}</td>
+      <td className="whitespace-nowrap px-4 py-2 text-slate-600">{formatearFechaHora(registro.fecha)}</td>
       <td className="whitespace-nowrap px-4 py-2">{usuario?.nombre ?? '—'}</td>
       <td className="whitespace-nowrap px-4 py-2">{ETIQUETAS_ACCION[registro.accion] ?? registro.accion}</td>
       <td className="whitespace-nowrap px-4 py-2">{ETIQUETAS_ENTIDAD[registro.entidad] ?? registro.entidad}</td>
       <td className="px-4 py-2">
         {registro.detalle ? (
-          <button onClick={() => setExpandido(!expandido)} className="text-xs text-gray-500 hover:underline">
+          <button onClick={() => setExpandido(!expandido)} className="text-xs text-slate-500 hover:underline">
             {expandido ? 'Ocultar detalle' : 'Ver detalle'}
           </button>
         ) : '—'}
         {expandido && registro.detalle && (
-          <div className="mt-1 max-w-md rounded bg-gray-50 p-2">
+          <div className="mt-1 max-w-md rounded bg-slate-50 p-2">
             <DetalleAuditoria detalle={registro.detalle} />
           </div>
         )}

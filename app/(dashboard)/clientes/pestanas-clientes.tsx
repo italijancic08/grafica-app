@@ -6,8 +6,8 @@ export default function PestanasClientes({
   activa: 'clientes' | 'empresas'
 }) {
   const tab = (esActiva: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium ${
-      esActiva ? 'bg-gray-900 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+    `rounded-xl px-3 py-1.5 text-sm font-medium ${
+      esActiva ? 'bg-navy-900 text-white transition-colors' : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
     }`
 
   return (

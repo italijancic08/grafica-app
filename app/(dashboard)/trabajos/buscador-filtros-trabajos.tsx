@@ -46,29 +46,29 @@ export default function BuscadorFiltrosTrabajos({
   }
 
   const pastilla = (activo: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium ${
-      activo ? 'bg-gray-900 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+    `rounded-xl px-3 py-1.5 text-sm font-medium ${
+      activo ? 'bg-navy-900 text-white transition-colors' : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
     }`
 
   return (
     <div className="mb-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 focus-within:border-gray-500 sm:max-w-md">
-          <Search size={16} className="shrink-0 text-gray-500" />
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-slate-500 sm:max-w-md">
+          <Search size={16} className="shrink-0 text-slate-500" />
           <input
             type="search"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
             placeholder="Buscar por número, cliente, teléfono, descripción..."
             aria-label="Buscar trabajos"
-            className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500 [&::-webkit-search-cancel-button]:appearance-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {valor && (
             <button
               type="button"
               onClick={() => setValor('')}
               aria-label="Borrar búsqueda"
-              className="shrink-0 text-gray-400 hover:text-gray-700"
+              className="shrink-0 text-slate-400 hover:text-slate-700"
             >
               <X size={16} />
             </button>
@@ -79,28 +79,28 @@ export default function BuscadorFiltrosTrabajos({
           type="button"
           onClick={() => setAbierto((a) => !a)}
           aria-expanded={abierto}
-          className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
+          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium ${
             abierto || estadoActivo
-              ? 'border-gray-900 text-gray-900'
-              : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+              ? 'border-slate-900 text-slate-900'
+              : 'border-slate-300 text-slate-700 hover:bg-slate-50'
           }`}
         >
           <SlidersHorizontal size={16} />
           Filtros
-          {estadoActivo && <span className="h-2 w-2 rounded-full bg-gray-900" />}
+          {estadoActivo && <span className="h-2 w-2 rounded-full bg-navy-900 transition-colors" />}
           <ChevronDown size={16} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
         </button>
 
         {(qActual || estadoActivo) && (
-          <Link href="/trabajos" onClick={() => setValor('')} className="text-sm text-gray-500 hover:text-gray-900 hover:underline">
+          <Link href="/trabajos" onClick={() => setValor('')} className="text-sm text-slate-500 hover:text-slate-900 hover:underline">
             Limpiar
           </Link>
         )}
       </div>
 
       {abierto && (
-        <div className="mt-3 rounded-lg border border-gray-200 p-4">
-          <p className="mb-2 text-xs font-medium text-gray-700">Estado</p>
+        <div className="mt-3 rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+          <p className="mb-2 text-xs font-medium text-slate-700">Estado</p>
           <div className="flex flex-wrap gap-2">
             <Link href={hrefEstado(null)} className={pastilla(!estadoActivo)}>
               Todos ({total})

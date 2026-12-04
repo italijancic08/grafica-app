@@ -24,8 +24,8 @@ export default function FormularioMensaje() {
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <label className="mb-1 block text-sm font-medium text-gray-700">
+    <div className="rounded-2xl border border-white bg-white p-4 tarjeta-panel">
+      <label className="mb-1 block text-sm font-medium text-slate-700">
         Mensaje para el próximo turno
       </label>
       <textarea
@@ -34,9 +34,9 @@ export default function FormularioMensaje() {
         maxLength={500}
         rows={4}
         placeholder="Ej: Quedó pendiente llamar al cliente de la orden 123."
-        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
       />
-      <div className="mt-1 flex items-center justify-between text-xs text-gray-500">
+      <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
         <span>{texto.length}/500</span>
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
@@ -45,7 +45,7 @@ export default function FormularioMensaje() {
         type="button"
         onClick={enviar}
         disabled={pendiente || !texto.trim()}
-        className="mt-3 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-60"
+        className="mt-3 rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-60 transition-colors"
       >
         {pendiente ? 'Enviando…' : 'Enviar mensaje'}
       </button>

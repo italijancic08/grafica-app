@@ -14,9 +14,9 @@ export default function DialogoControlCaja({
 }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-        <h2 className="text-lg font-semibold text-gray-900">Control de caja</h2>
-        <p className="mt-2 text-sm text-gray-700">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <h2 className="text-lg font-semibold text-slate-900">Control de caja</h2>
+        <p className="mt-2 text-sm text-slate-700">
           Contá el dinero del cajón: ¿coincide con lo que indica la caja del sistema?
           {momento === 'salida' ? ' (control de salida)' : ' (control de entrada)'}
         </p>
@@ -25,7 +25,7 @@ export default function DialogoControlCaja({
             type="button"
             disabled={procesando}
             onClick={() => onResponder(true)}
-            className="rounded-md bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            className="rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
           >
             Sí, coincide
           </button>
@@ -33,19 +33,19 @@ export default function DialogoControlCaja({
             type="button"
             disabled={procesando}
             onClick={() => onResponder(false)}
-            className="rounded-md bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            className="rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
           >
             No coincide
           </button>
         </div>
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-slate-500">
           Si no coincide, la carga de dinero queda inhabilitada hasta que un administrador la autorice.
         </p>
         <button
           type="button"
           onClick={onCancelar}
           disabled={procesando}
-          className="mt-4 w-full text-center text-sm text-gray-500 hover:text-gray-700"
+          className="mt-4 w-full text-center text-sm text-slate-500 hover:text-slate-700"
         >
           Cancelar
         </button>

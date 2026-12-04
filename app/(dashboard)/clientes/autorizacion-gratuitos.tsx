@@ -41,18 +41,18 @@ export default function AutorizacionGratuitos({
   }
 
   return (
-    <div className="mb-6 rounded-lg border border-gray-200 bg-white p-4">
+    <div className="mb-6 rounded-2xl border border-white bg-white p-4 tarjeta-panel">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-gray-900">Autorización de trabajos gratuitos</h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <h2 className="text-sm font-semibold text-slate-900">Autorización de trabajos gratuitos</h2>
+          <p className="mt-1 text-xs text-slate-500">
             {activo ? 'Se permiten trabajos con precio final de $0.' : 'Los trabajos requieren un precio mayor a $0.'}
           </p>
-          {!administrador && <p className="mt-1 text-xs text-gray-500">Solo un administrador puede cambiar este permiso.</p>}
+          {!administrador && <p className="mt-1 text-xs text-slate-500">Solo un administrador puede cambiar este permiso.</p>}
         </div>
-        <label className="flex shrink-0 items-center gap-2 text-sm text-gray-700">
+        <label className="flex shrink-0 items-center gap-2 text-sm text-slate-700">
           <input type="checkbox" checked={activo} disabled={!administrador || guardando}
-            onChange={(e) => cambiar(e.target.checked)} className="h-4 w-4 accent-gray-900" />
+            onChange={(e) => cambiar(e.target.checked)} className="h-4 w-4 accent-slate-900" />
           {activo ? 'Habilitado' : 'Deshabilitado'}
         </label>
       </div>

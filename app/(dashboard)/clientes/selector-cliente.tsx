@@ -50,8 +50,8 @@ export default function SelectorCliente({
       <div className="flex gap-2">
         <div className="relative w-full">
           {seleccionado && !abierto ? (
-            <div className="flex items-center justify-between rounded-md border border-gray-300 px-3 py-2 text-sm">
-              <span className="text-gray-900">{seleccionado.nombre_razon_social}</span>
+            <div className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10">
+              <span className="text-slate-900">{seleccionado.nombre_razon_social}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -59,7 +59,7 @@ export default function SelectorCliente({
                   setBusqueda('')
                   setAbierto(true)
                 }}
-                className="text-xs font-medium text-gray-600 hover:underline"
+                className="text-xs font-medium text-slate-600 hover:underline"
               >
                 Cambiar
               </button>
@@ -83,13 +83,13 @@ export default function SelectorCliente({
                     if (filtrados.length > 0) seleccionar(filtrados[0].id)
                   }
                 }}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
 
               {abierto && (
-                <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-md border border-gray-200 bg-white shadow-sm">
+                <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm">
                   {filtrados.length === 0 && (
-                    <li className="px-3 py-2 text-sm text-gray-500">No se encontraron clientes.</li>
+                    <li className="px-3 py-2 text-sm text-slate-500">No se encontraron clientes.</li>
                   )}
                   {filtrados.map((c) => (
                     <li
@@ -98,11 +98,11 @@ export default function SelectorCliente({
                         e.preventDefault()
                         seleccionar(c.id)
                       }}
-                      className="cursor-pointer px-3 py-2 text-sm hover:bg-gray-50"
+                      className="cursor-pointer px-3 py-2 text-sm hover:bg-slate-50"
                     >
-                      <span className="text-gray-900">{c.nombre_razon_social}</span>
+                      <span className="text-slate-900">{c.nombre_razon_social}</span>
                       {(c.telefono || c.cuit_cuil) && (
-                        <span className="ml-2 text-xs text-gray-400">
+                        <span className="ml-2 text-xs text-slate-400">
                           {[c.telefono, c.cuit_cuil].filter(Boolean).join(' · ')}
                         </span>
                       )}
@@ -117,7 +117,7 @@ export default function SelectorCliente({
         <button
           type="button"
           onClick={() => setMostrarClienteNuevo((v) => !v)}
-          className="whitespace-nowrap rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
+          className="whitespace-nowrap rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50 transition-colors"
         >
           + Nuevo cliente
         </button>

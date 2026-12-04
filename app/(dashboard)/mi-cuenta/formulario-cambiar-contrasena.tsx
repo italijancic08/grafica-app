@@ -45,8 +45,8 @@ export default function FormularioCambiarContrasena() {
   }
 
   return (
-    <div className="mt-6 max-w-sm rounded-lg border border-gray-200 p-4">
-      <h2 className="mb-3 text-sm font-semibold text-gray-900">
+    <div className="mt-6 max-w-sm rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+      <h2 className="mb-3 text-sm font-semibold text-slate-900">
         Cambiar contraseña
       </h2>
 
@@ -54,7 +54,7 @@ export default function FormularioCambiarContrasena() {
         <div>
           <label
             htmlFor="contrasena-actual"
-            className="mb-1 block text-sm font-medium text-gray-700"
+            className="mb-1 block text-sm font-medium text-slate-700"
           >
             Contraseña actual
           </label>
@@ -65,14 +65,14 @@ export default function FormularioCambiarContrasena() {
             autoComplete="current-password"
             value={actual}
             onChange={(e) => setActual(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
 
         <div>
           <label
             htmlFor="contrasena-nueva"
-            className="mb-1 block text-sm font-medium text-gray-700"
+            className="mb-1 block text-sm font-medium text-slate-700"
           >
             Nueva contraseña
           </label>
@@ -84,15 +84,15 @@ export default function FormularioCambiarContrasena() {
             autoComplete="new-password"
             value={nueva}
             onChange={(e) => setNueva(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
-          <p className="mt-1 text-xs text-gray-500">Mínimo 8 caracteres.</p>
+          <p className="mt-1 text-xs text-slate-500">Mínimo 8 caracteres.</p>
         </div>
 
         <div>
           <label
             htmlFor="contrasena-confirmacion"
-            className="mb-1 block text-sm font-medium text-gray-700"
+            className="mb-1 block text-sm font-medium text-slate-700"
           >
             Repetir nueva contraseña
           </label>
@@ -103,7 +103,7 @@ export default function FormularioCambiarContrasena() {
             autoComplete="new-password"
             value={confirmacion}
             onChange={(e) => setConfirmacion(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
 
@@ -113,7 +113,7 @@ export default function FormularioCambiarContrasena() {
         <button
           type="submit"
           disabled={guardando}
-          className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+          className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
         >
           {guardando ? 'Guardando...' : 'Cambiar contraseña'}
         </button>

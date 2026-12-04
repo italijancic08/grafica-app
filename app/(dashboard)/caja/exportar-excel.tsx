@@ -24,7 +24,7 @@ export default function ExportarExcel({
     <button
       onClick={handleExportar}
       disabled={movimientos.length === 0}
-      className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+      className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors"
     >
       Descargar Excel
     </button>

@@ -101,10 +101,10 @@ export default function FilaPago({
   if (editando) {
     return (
       <tr>
-        <td colSpan={4} className="bg-gray-50 px-3 py-3">
+        <td colSpan={4} className="bg-slate-50 px-3 py-3">
           <form onSubmit={handleGuardar} className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Importe</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Importe</label>
               <input
                 type="number"
                 step="0.01"
@@ -112,15 +112,15 @@ export default function FilaPago({
                 required
                 value={importe}
                 onChange={(e) => setImporte(e.target.value)}
-                className="w-28 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="w-28 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Medio de pago</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Medio de pago</label>
               <select
                 value={medioPago}
                 onChange={(e) => setMedioPago(e.target.value as MedioPago)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               >
                 {Object.entries(ETIQUETAS_MEDIO_PAGO).map(([valor, etiqueta]) => (
                   <option key={valor} value={valor}>{etiqueta}</option>
@@ -130,11 +130,11 @@ export default function FilaPago({
 
             {medioPago === 'tarjeta' && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">Tipo</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>
                 <select
                   value={tipoTarjeta}
                   onChange={(e) => setTipoTarjeta(e.target.value as TipoTarjeta)}
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 >
                   {Object.entries(ETIQUETAS_TIPO_TARJETA).map(([valor, etiqueta]) => (
                     <option key={valor} value={valor}>{etiqueta}</option>
@@ -145,30 +145,30 @@ export default function FilaPago({
 
             {medioPago === 'otro' && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">Especificar</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Especificar</label>
                 <input
                   required
                   value={otroDetalle}
                   onChange={(e) => setOtroDetalle(e.target.value)}
                   placeholder="Ej: cheque, criptomoneda..."
-                  className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Observación</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Observación</label>
               <input
                 value={observacion}
                 onChange={(e) => setObservacion(e.target.value)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
 
             <button
               type="submit"
               disabled={cargando}
-              className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 transition-colors"
             >
               {cargando ? 'Guardando...' : 'Guardar'}
             </button>
@@ -176,7 +176,7 @@ export default function FilaPago({
               type="button"
               onClick={handleCancelar}
               disabled={cargando}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 transition-colors"
             >
               Cancelar
             </button>
@@ -197,13 +197,13 @@ export default function FilaPago({
         {pago.detalle_medio_pago && pago.medio_pago === 'otro' && ` (${pago.detalle_medio_pago})`}
         {pago.medio_pago === 'transferencia' && <ComprobantePago pago={pago} />}
       </td>
-      <td className="px-3 py-1.5 text-gray-500">
+      <td className="px-3 py-1.5 text-slate-500">
         <div className="flex items-center justify-between gap-2">
           <span>{pago.observacion ?? '—'}</span>
           {!bloqueado && (
             confirmandoEliminar ? (
               <span className="inline-flex items-center gap-2 whitespace-nowrap text-xs">
-                <span className="text-gray-600">¿Eliminar pago?</span>
+                <span className="text-slate-600">¿Eliminar pago?</span>
                 <button
                   type="button"
                   onClick={handleEliminar}
@@ -216,7 +216,7 @@ export default function FilaPago({
                   type="button"
                   onClick={() => setConfirmandoEliminar(false)}
                   disabled={eliminando}
-                  className="font-medium text-gray-900 hover:underline disabled:opacity-50"
+                  className="font-medium text-slate-900 hover:underline disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -225,7 +225,7 @@ export default function FilaPago({
               <span className="whitespace-nowrap">
                 <button
                   onClick={() => setEditando(true)}
-                  className="text-xs font-medium text-gray-600 hover:underline"
+                  className="text-xs font-medium text-slate-600 hover:underline"
                 >
                   Editar
                 </button>

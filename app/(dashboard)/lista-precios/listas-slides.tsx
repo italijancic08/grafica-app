@@ -32,21 +32,21 @@ export default function ListasSlides({ slides }: { slides: SlideLista[] }) {
     botones.current[activo]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
   }, [activo])
 
-  return <div className="p-6">
+  return <div className="p-4 sm:p-6 lg:p-8">
     <div className="mb-4 flex items-center gap-2">
       <button type="button" aria-label="Lista anterior" disabled={activo === 0} onClick={() => ir(activo - 1)}
-        className="rounded-md border border-gray-300 p-1.5 text-gray-600 hover:bg-gray-100 disabled:opacity-30">
+        className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors">
         <ChevronLeft size={18} />
       </button>
-      <div role="tablist" className="flex min-w-0 flex-1 gap-2 overflow-x-auto border-b border-gray-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="flex min-w-0 flex-1 gap-2 overflow-x-auto border-b border-slate-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {slides.map((slide, i) => <button key={slide.id} ref={el => { botones.current[i] = el }}
           type="button" role="tab" aria-selected={activo === i} onClick={() => ir(i)}
           className={`shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium ${
-            activo === i ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'
+            activo === i ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700'
           }`}>{slide.titulo}</button>)}
       </div>
       <button type="button" aria-label="Lista siguiente" disabled={activo === slides.length - 1} onClick={() => ir(activo + 1)}
-        className="rounded-md border border-gray-300 p-1.5 text-gray-600 hover:bg-gray-100 disabled:opacity-30">
+        className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 transition-colors">
         <ChevronRight size={18} />
       </button>
     </div>

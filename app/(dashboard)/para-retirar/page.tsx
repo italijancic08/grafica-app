@@ -9,41 +9,41 @@ function badgeFinanciero(estado: string) {
     PAGO_PARCIAL: 'bg-yellow-100 text-yellow-700',
     PAGADO: 'bg-green-100 text-green-700',
   }
-  return colores[estado] ?? 'bg-gray-100 text-gray-700'
+  return colores[estado] ?? 'bg-slate-100 text-slate-700'
 }
 
 export default async function ParaRetirarPage() {
   const { data: trabajos, error } = await listarParaRetirar()
 
   return (
-    <div className="p-6">
-      <h1 className="mb-1 text-xl font-semibold text-gray-900">Para retirar</h1>
-      <p className="mb-6 text-sm text-gray-500">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <h1 className="mb-1 border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">Para retirar</h1>
+      <p className="mb-6 text-sm text-slate-500">
         Trabajos terminados, listos para que el cliente los retire.
       </p>
 
-      <div className="overflow-hidden rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+      <div className="overflow-hidden rounded-2xl border border-white tarjeta-panel bg-white">
+        <table className="min-w-full divide-y divide-slate-100 text-sm">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Número</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Cliente</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Descripción</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Estado</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Pago</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">Saldo</th>
-              <th className="px-4 py-2 text-left font-medium text-gray-500">F. finalización</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Número</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Cliente</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Descripción</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Estado</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Pago</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Saldo</th>
+              <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">F. finalización</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {error && (
               <tr><td colSpan={7} className="px-4 py-3 text-red-600">{error}</td></tr>
             )}
             {trabajos?.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-3 text-gray-500">No hay trabajos para retirar en este momento.</td></tr>
+              <tr><td colSpan={7} className="px-4 py-3 text-slate-500">No hay trabajos para retirar en este momento.</td></tr>
             )}
             {trabajos?.map((t) => (
-              <tr key={t.id} className="hover:bg-gray-50">
+              <tr key={t.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2 font-medium">
                   <Link href={`/trabajos/${t.id}`} className="hover:underline">{t.numero}</Link>
                 </td>

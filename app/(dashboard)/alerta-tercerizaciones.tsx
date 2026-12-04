@@ -64,7 +64,7 @@ export default function AlertaTercerizaciones({
         type="button"
         onClick={cerrar}
         aria-label="Cerrar aviso"
-        className="shrink-0 rounded-lg p-1.5 text-amber-900 transition-colors hover:bg-amber-200"
+        className="shrink-0 rounded-xl p-1.5 text-amber-900 transition-colors hover:bg-amber-200"
       >
         <X size={16} />
       </button>

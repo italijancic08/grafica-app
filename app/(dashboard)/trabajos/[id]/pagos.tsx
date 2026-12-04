@@ -122,11 +122,11 @@ export default function SeccionPagos({
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 p-4">
-      <h2 className="mb-3 text-sm font-semibold text-gray-900">Pagos</h2>
+    <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">
+      <h2 className="mb-3 text-sm font-semibold text-slate-900">Pagos</h2>
 
       {cantidadSinComprobante > 0 && (
-        <p className="mb-3 rounded-md bg-yellow-50 p-3 text-sm text-yellow-800">
+        <p className="mb-3 rounded-xl bg-yellow-50 p-3 text-sm text-yellow-800">
           ⚠️ {cantidadSinComprobante === 1
             ? 'Hay 1 transferencia sin comprobante cargado.'
             : `Hay ${cantidadSinComprobante} transferencias sin comprobante cargado.`}{' '}
@@ -138,7 +138,7 @@ export default function SeccionPagos({
         <form onSubmit={handleSubmit} className="mb-4 flex flex-wrap items-end gap-3">
           {medioPago !== 'mixto' && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Importe</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Importe</label>
               <input
                 type="number"
                 step="0.01"
@@ -147,16 +147,16 @@ export default function SeccionPagos({
                 value={importe}
                 onChange={(e) => setImporte(e.target.value)}
                 placeholder={`Máx. ${saldo}`}
-                className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
           )}
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Medio de pago</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Medio de pago</label>
             <select
               value={medioPago}
               onChange={(e) => setMedioPago(e.target.value as MedioPago)}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             >
               {Object.entries(ETIQUETAS_MEDIO_PAGO).map(([valor, etiqueta]) => (
                 <option key={valor} value={valor}>{etiqueta}</option>
@@ -167,7 +167,7 @@ export default function SeccionPagos({
           {medioPago === 'mixto' && (
             <>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">Efectivo</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Efectivo</label>
                 <input
                   type="number"
                   step="0.01"
@@ -175,11 +175,11 @@ export default function SeccionPagos({
                   required
                   value={importeEfectivo}
                   onChange={(e) => setImporteEfectivo(e.target.value)}
-                  className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">Transferencia</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Transferencia</label>
                 <input
                   type="number"
                   step="0.01"
@@ -187,10 +187,10 @@ export default function SeccionPagos({
                   required
                   value={importeTransferencia}
                   onChange={(e) => setImporteTransferencia(e.target.value)}
-                  className="w-32 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                  className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
                 />
               </div>
-              <p className="pb-2 text-sm text-gray-600">
+              <p className="pb-2 text-sm text-slate-600">
                 Total:{' '}
                 <span className="font-semibold">
                   {formatearMoneda((Number(importeEfectivo) || 0) + (Number(importeTransferencia) || 0))}
@@ -202,11 +202,11 @@ export default function SeccionPagos({
 
           {medioPago === 'tarjeta' && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Tipo</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>
               <select
                 value={tipoTarjeta}
                 onChange={(e) => setTipoTarjeta(e.target.value as TipoTarjeta)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               >
                 {Object.entries(ETIQUETAS_TIPO_TARJETA).map(([valor, etiqueta]) => (
                   <option key={valor} value={valor}>{etiqueta}</option>
@@ -217,38 +217,38 @@ export default function SeccionPagos({
 
           {medioPago === 'otro' && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Especificar</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Especificar</label>
               <input
                 required
                 value={otroDetalle}
                 onChange={(e) => setOtroDetalle(e.target.value)}
                 placeholder="Ej: cheque, criptomoneda..."
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">Observación</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Observación</label>
             <input
               value={observacion}
               onChange={(e) => setObservacion(e.target.value)}
               placeholder={medioPago === 'mixto' ? 'Opcional' : undefined}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
             />
           </div>
 
           {(medioPago === 'transferencia' || medioPago === 'mixto') && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">
-                Comprobante <span className="font-normal text-gray-400">(opcional)</span>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Comprobante <span className="font-normal text-slate-400">(opcional)</span>
               </label>
               <input
                 key={claveArchivo}
                 type="file"
                 accept="image/*,application/pdf"
                 onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
-                className="block w-56 text-xs text-gray-600 file:mr-2 file:rounded-md file:border file:border-gray-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-gray-700"
+                className="block w-56 text-xs text-slate-600 file:mr-2 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-2 file:py-1 file:text-xs file:font-medium file:text-slate-700"
               />
             </div>
           )}
@@ -256,7 +256,7 @@ export default function SeccionPagos({
           <button
             type="submit"
             disabled={cargando}
-            className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
           >
             {cargando ? 'Registrando...' : 'Registrar pago'}
           </button>
@@ -266,18 +266,18 @@ export default function SeccionPagos({
         <p className="mb-4 text-sm text-green-700">Este trabajo ya está pagado en su totalidad.</p>
       )}
 
-      <table className="min-w-full divide-y divide-gray-200 text-sm">
-        <thead className="bg-gray-50">
+      <table className="min-w-full divide-y divide-slate-100 text-sm">
+        <thead className="bg-slate-50">
           <tr>
-            <th className="px-3 py-1.5 text-left font-medium text-gray-500">Fecha</th>
-            <th className="px-3 py-1.5 text-left font-medium text-gray-500">Importe</th>
-            <th className="px-3 py-1.5 text-left font-medium text-gray-500">Medio</th>
-            <th className="px-3 py-1.5 text-left font-medium text-gray-500">Observación</th>
+            <th className="px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha</th>
+            <th className="px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Importe</th>
+            <th className="px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Medio</th>
+            <th className="px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Observación</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 bg-white">
+        <tbody className="divide-y divide-slate-100 bg-white">
           {pagos.length === 0 && (
-            <tr><td colSpan={4} className="px-3 py-2 text-gray-500">Sin pagos registrados.</td></tr>
+            <tr><td colSpan={4} className="px-3 py-2 text-slate-500">Sin pagos registrados.</td></tr>
           )}
           {pagos.map((p) => (
             <FilaPago

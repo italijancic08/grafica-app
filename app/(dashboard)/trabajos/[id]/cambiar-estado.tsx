@@ -75,12 +75,12 @@ export default function CambiarEstado({
   return (
     <div>
       {!hayAcciones && (
-        <p className="text-sm text-gray-500">Este trabajo no admite más cambios de estado.</p>
+        <p className="text-sm text-slate-500">Este trabajo no admite más cambios de estado.</p>
       )}
 
       {hayAcciones && (
         <>
-          <p className="mb-2 text-sm font-medium text-gray-700">
+          <p className="mb-2 text-sm font-medium text-slate-700">
             {pendienteNotificacion ? 'El cliente todavía no fue notificado:' : 'Cambiar estado a:'}
           </p>
 
@@ -89,7 +89,7 @@ export default function CambiarEstado({
               <button
                 onClick={() => ejecutar(() => notificarCliente(trabajoId))}
                 disabled={cargando}
-                className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+                className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
               >
                 {cargando ? 'Guardando...' : 'Notificar al cliente'}
               </button>
@@ -100,10 +100,10 @@ export default function CambiarEstado({
                 key={estado}
                 onClick={() => alApretarEstado(estado)}
                 disabled={cargando}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${
+                className={`rounded-xl px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${
                   estado === 'CANCELADO'
                     ? 'border border-red-300 text-red-700 hover:bg-red-50'
-                    : 'bg-gray-900 text-white hover:bg-gray-800'
+                    : 'bg-navy-900 text-white hover:bg-navy-700 transition-colors'
                 }`}
               >
                 {estado === 'CANCELADO' ? 'Cancelar trabajo' : ETIQUETAS_ESTADO_OPERATIVO[estado]}
@@ -114,28 +114,28 @@ export default function CambiarEstado({
       )}
 
       {preguntandoNotificacion && (
-        <div className="mt-4 rounded-md border border-yellow-300 bg-yellow-50 p-4">
+        <div className="mt-4 rounded-xl border border-yellow-300 bg-yellow-50 p-4">
           <p className="mb-3 text-sm font-medium text-yellow-900">¿Notificaste al cliente?</p>
 
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => ejecutar(() => finalizarTrabajo(trabajoId, true))}
               disabled={cargando}
-              className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
             >
               {cargando ? 'Guardando...' : 'Sí'}
             </button>
             <button
               onClick={() => ejecutar(() => finalizarTrabajo(trabajoId, false))}
               disabled={cargando}
-              className="rounded-md bg-yellow-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-yellow-800 disabled:opacity-50"
+              className="rounded-xl bg-yellow-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-yellow-800 disabled:opacity-50"
             >
               No
             </button>
             <button
               onClick={() => setPreguntandoNotificacion(false)}
               disabled={cargando}
-              className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
             >
               Cancelar
             </button>

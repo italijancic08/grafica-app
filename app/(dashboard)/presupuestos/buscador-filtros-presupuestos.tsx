@@ -30,22 +30,22 @@ export default function BuscadorFiltrosPresupuestos({ vista }: { vista: string }
   return (
     <div className="mb-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 focus-within:border-gray-500 sm:max-w-md">
-          <Search size={16} className="shrink-0 text-gray-500" />
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-slate-500 sm:max-w-md">
+          <Search size={16} className="shrink-0 text-slate-500" />
           <input
             type="search"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
             placeholder="Buscar por número, cliente, teléfono, descripción..."
             aria-label="Buscar presupuestos"
-            className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500 [&::-webkit-search-cancel-button]:appearance-none"
+            className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {valor && (
             <button
               type="button"
               onClick={() => setValor('')}
               aria-label="Borrar búsqueda"
-              className="shrink-0 text-gray-400 hover:text-gray-700"
+              className="shrink-0 text-slate-400 hover:text-slate-700"
             >
               <X size={16} />
             </button>
@@ -56,7 +56,7 @@ export default function BuscadorFiltrosPresupuestos({ vista }: { vista: string }
           <Link
             href={base}
             onClick={() => setValor('')}
-            className="text-sm text-gray-500 hover:text-gray-900 hover:underline"
+            className="text-sm text-slate-500 hover:text-slate-900 hover:underline"
           >
             Limpiar
           </Link>

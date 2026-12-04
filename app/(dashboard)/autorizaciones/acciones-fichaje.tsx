@@ -37,7 +37,7 @@ export default function AccionesFichaje({ tipo, id }: { tipo: 'fichaje' | 'caja'
           type="button"
           disabled={pendiente}
           onClick={() => resolver(true)}
-          className="rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-60"
+          className="rounded-xl bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-60"
         >
           Autorizar
         </button>
@@ -46,7 +46,7 @@ export default function AccionesFichaje({ tipo, id }: { tipo: 'fichaje' | 'caja'
             type="button"
             disabled={pendiente}
             onClick={() => resolver(false)}
-            className="rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+            className="rounded-xl border border-red-300 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
           >
             Rechazar
           </button>

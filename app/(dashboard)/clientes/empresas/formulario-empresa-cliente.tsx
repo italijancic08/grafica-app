@@ -80,14 +80,14 @@ export default function FormularioEmpresaCliente({ empresa }: { empresa?: Empres
     return esEdicion ? (
       <button
         onClick={() => setAbierto(true)}
-        className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
       >
         Editar empresa
       </button>
     ) : (
       <button
         onClick={() => setAbierto(true)}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 transition-colors"
       >
         + Nueva empresa
       </button>
@@ -97,81 +97,81 @@ export default function FormularioEmpresaCliente({ empresa }: { empresa?: Empres
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4"
+      className="mb-6 space-y-4 rounded-2xl border border-white bg-white p-4 tarjeta-panel"
     >
-      <p className="text-sm font-semibold text-gray-900">
+      <p className="text-sm font-semibold text-slate-900">
         {esEdicion ? 'Editar datos de la empresa' : 'Nueva empresa'}
       </p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Nombre de la empresa</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Nombre de la empresa</label>
           <input
             required
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Teléfono</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Teléfono</label>
           <input
             value={telefono}
             onChange={(e) => setTelefono(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Email</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Email</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">CUIT</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">CUIT</label>
           <input
             value={cuit}
             onChange={(e) => setCuit(e.target.value)}
             placeholder="30-12345678-9"
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Domicilio</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Domicilio</label>
           <input
             value={domicilio}
             onChange={(e) => setDomicilio(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Localidad</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Localidad</label>
           <input
             value={localidad}
             onChange={(e) => setLocalidad(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Provincia</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Provincia</label>
           <input
             value={provincia}
             onChange={(e) => setProvincia(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
           />
         </div>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Notas</label>
+        <label className="mb-1 block text-xs font-medium text-slate-700">Notas</label>
         <textarea
           value={notas}
           onChange={(e) => setNotas(e.target.value)}
           rows={2}
-          className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
         />
       </div>
 
@@ -179,14 +179,14 @@ export default function FormularioEmpresaCliente({ empresa }: { empresa?: Empres
         <button
           type="submit"
           disabled={cargando}
-          className="rounded-md bg-gray-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
         >
           {cargando ? 'Guardando...' : esEdicion ? 'Guardar cambios' : 'Guardar'}
         </button>
         <button
           type="button"
           onClick={cancelar}
-          className="rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="rounded-xl border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
         >
           Cancelar
         </button>

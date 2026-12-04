@@ -87,25 +87,25 @@ export default function FilaMovimientoCaja({
   if (editando) {
     return (
       <tr>
-        <td colSpan={7} className="bg-gray-50 px-4 py-3">
+        <td colSpan={7} className="bg-slate-50 px-4 py-3">
           <form onSubmit={handleGuardar} className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Tipo</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>
               <select
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value as TipoMovimientoCaja)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               >
                 <option value="egreso">Egreso</option>
                 <option value="ingreso">Ingreso</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Rubro</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Rubro</label>
               <select
                 value={rubro}
                 onChange={(e) => setRubro(e.target.value as Rubro)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               >
                 {Object.entries(ETIQUETAS_RUBRO).map(([valor, etiqueta]) => (
                   <option key={valor} value={valor}>{etiqueta}</option>
@@ -113,11 +113,11 @@ export default function FilaMovimientoCaja({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Forma</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Forma</label>
               <select
                 value={medioPago}
                 onChange={(e) => setMedioPago(e.target.value as MedioPago)}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               >
                 {Object.entries(ETIQUETAS_MEDIO_PAGO).map(([valor, etiqueta]) => (
                   <option key={valor} value={valor}>{etiqueta}</option>
@@ -125,7 +125,7 @@ export default function FilaMovimientoCaja({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Monto</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Monto</label>
               <input
                 type="number"
                 step="0.01"
@@ -133,29 +133,29 @@ export default function FilaMovimientoCaja({
                 required
                 value={monto}
                 onChange={(e) => setMonto(e.target.value)}
-                className="w-28 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="w-28 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-700">Concepto</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Concepto</label>
               <input
                 required
                 value={concepto}
                 onChange={(e) => setConcepto(e.target.value)}
-                className="w-56 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="w-56 rounded-xl border border-slate-200 px-3 py-1.5 text-sm bg-white focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/10"
               />
             </div>
             <button
               type="submit"
               disabled={cargando}
-              className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-xl bg-navy-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 transition-colors"
             >
               {cargando ? 'Guardando...' : 'Guardar'}
             </button>
             <button
               type="button"
               onClick={() => setEditando(false)}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 transition-colors"
             >
               Cancelar
             </button>
@@ -167,7 +167,7 @@ export default function FilaMovimientoCaja({
   }
 
   return (
-    <tr className="hover:bg-gray-50">
+    <tr className="hover:bg-slate-50">
       <td className="px-4 py-2">{diaDelMes(movimiento.fecha)}</td>
       <td className="px-4 py-2">
         <span className={movimiento.tipo === 'ingreso' ? 'text-green-700' : 'text-red-600'}>
@@ -190,7 +190,7 @@ export default function FilaMovimientoCaja({
         {administrador && !bloqueado && (
           confirmandoEliminar ? (
             <span className="inline-flex items-center gap-2 text-xs">
-              <span className="text-gray-600">¿Eliminar?</span>
+              <span className="text-slate-600">¿Eliminar?</span>
               <button
                 type="button"
                 onClick={handleEliminar}
@@ -203,7 +203,7 @@ export default function FilaMovimientoCaja({
                 type="button"
                 onClick={() => setConfirmandoEliminar(false)}
                 disabled={eliminando}
-                className="font-medium text-gray-900 hover:underline disabled:opacity-50"
+                className="font-medium text-slate-900 hover:underline disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -212,7 +212,7 @@ export default function FilaMovimientoCaja({
             <>
               <button
                 onClick={() => setEditando(true)}
-                className="text-xs font-medium text-gray-600 hover:underline"
+                className="text-xs font-medium text-slate-600 hover:underline"
               >
                 Editar
               </button>

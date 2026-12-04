@@ -74,7 +74,7 @@ export default function ComprobantePago({ pago }: { pago: Pago }) {
       ) : (
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-            pago.comprobante_exento ? 'bg-gray-100 text-gray-500' : 'bg-yellow-100 text-yellow-700'
+            pago.comprobante_exento ? 'bg-slate-100 text-slate-500' : 'bg-yellow-100 text-yellow-700'
           }`}
         >
           Sin comprobante
@@ -85,7 +85,7 @@ export default function ComprobantePago({ pago }: { pago: Pago }) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={cargando}
-        className="text-xs font-medium text-gray-600 hover:underline disabled:opacity-50"
+        className="text-xs font-medium text-slate-600 hover:underline disabled:opacity-50"
       >
         {cargando ? 'Procesando...' : pago.comprobante_url ? 'Reemplazar' : 'Adjuntar'}
       </button>
