@@ -62,8 +62,18 @@ export async function GET(request: NextRequest) {
   })
 
   if (!respuesta.ok) {
-    console.error('[Control de ingreso] Resend', respuesta.status, await respuesta.text())
-    return NextResponse.json({ error: 'No se pudo enviar el mail.' }, { status: 502 })
+    // Se devuelve el motivo que informa Resend para poder diagnosticarlo desde cron-job.org.
+    // (La ruta está protegida por CRON_SECRET y la respuesta no incluye ninguna clave.)
+    const detalle = await respuesta.text()
+    console.error('[Control de ingreso] Resend', respuesta.status, detalle)
+    return NextResponse.json(
+      {
+        error: 'No se pudo enviar el mail.',
+        resend: { estado: respuesta.status, respuesta: detalle.slice(0, 500) },
+        remitente: process.env.RESEND_FROM ?? '(sin RESEND_FROM: se usa onboarding@resend.dev)',
+      },
+      { status: 502 }
+    )
   }
   return NextResponse.json({ enviado: true })
 }
