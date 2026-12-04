@@ -42,6 +42,12 @@ export async function GET(request: NextRequest) {
   })
   if (hayEmpleado) return NextResponse.json({ enviado: false, motivo: 'Hay un empleado fichado.' })
 
+  // El destinatario se toma solo de la variable de entorno (no se escribe en el código)
+  const destinatario = process.env.AVISO_FICHAJE_EMAIL
+  if (!destinatario) {
+    return NextResponse.json({ error: 'Falta configurar AVISO_FICHAJE_EMAIL.' }, { status: 500 })
+  }
+
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {
     return NextResponse.json({ error: 'Falta configurar RESEND_API_KEY.' }, { status: 500 })
@@ -53,7 +59,7 @@ export async function GET(request: NextRequest) {
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: process.env.RESEND_FROM ?? 'Gráfica <onboarding@resend.dev>',
-      to: [process.env.AVISO_FICHAJE_EMAIL ?? 'coopadrianrivas@gmail.com'],
+      to: [destinatario],
       subject: `Aviso: nadie fichó el ingreso del turno ${turno.etiqueta}`,
       text:
         `Pasaron las ${horaLimite} y ningún empleado fichó la entrada del turno ${turno.etiqueta}.\\n\\n` +
