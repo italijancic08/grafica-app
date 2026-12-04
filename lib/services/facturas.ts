@@ -87,8 +87,11 @@ export async function listarTodasLasFacturas() {
   return { data }
 }
 
+// Sin `pago`: recibo por el total del trabajo (comportamiento anterior).
+// Con `pago`: recibo por el dinero que ingresó en ese pago.
 export async function generarComprobante(
-  trabajoId: string
+  trabajoId: string,
+  pago?: { pagoId: string; monto: number }
 ) {
   const supabase = await createClient()
 
@@ -162,7 +165,8 @@ export async function generarComprobante(
         trabajo_id: trabajoId,
         cliente_id: trabajo.cliente_id,
         tipo_comprobante: 'RECIBO',
-        monto: trabajo.precio_final,
+        monto: pago ? pago.monto : trabajo.precio_final,
+        pago_id: pago?.pagoId ?? null,
       })
       .select()
       .single()
@@ -183,7 +187,8 @@ export async function generarComprobante(
     numero: factura.numero,
     fecha: factura.fecha,
     monto: factura.monto,
-    precio_base: trabajo.precio_base,
+    // En un recibo de pago no hay ajuste de precio: se muestra solo lo cobrado
+    precio_base: pago ? null : trabajo.precio_base,
     empresa: empresa ?? null,
 
     cliente: {
@@ -197,7 +202,7 @@ export async function generarComprobante(
 
     trabajo: {
       numero: trabajo.numero,
-      descripcion: trabajo.descripcion,
+      descripcion: pago ? `Pago recibido - ${trabajo.descripcion}` : trabajo.descripcion,
       rubro: trabajo.rubro,
     },
   })
@@ -306,6 +311,7 @@ async function regenerarPdfDeFactura(
     numero: string | null
     fecha: string
     monto: number
+    pago_id?: string | null
     archivo_pdf_url: string | null
   }
 ): Promise<{ error?: string }> {
@@ -359,7 +365,7 @@ async function regenerarPdfDeFactura(
     numero: factura.numero,
     fecha: factura.fecha,
     monto: factura.monto,
-    precio_base: trabajo.precio_base,
+    precio_base: factura.pago_id ? null : trabajo.precio_base,
     empresa: empresa ?? null,
     cliente: {
       nombre_razon_social: cliente.nombre_razon_social,
@@ -370,7 +376,7 @@ async function regenerarPdfDeFactura(
     },
     trabajo: {
       numero: trabajo.numero,
-      descripcion: trabajo.descripcion,
+      descripcion: factura.pago_id ? `Pago recibido - ${trabajo.descripcion}` : trabajo.descripcion,
       rubro: trabajo.rubro,
     },
   })
@@ -409,7 +415,7 @@ export async function regenerarComprobante(facturaId: string) {
 
   const { data: factura } = await supabase
     .from('facturas')
-    .select('id, trabajo_id, numero, fecha, monto, archivo_pdf_url')
+    .select('id, trabajo_id, numero, fecha, monto, pago_id, archivo_pdf_url')
     .eq('id', facturaId)
     .single()
 
@@ -434,7 +440,7 @@ export async function regenerarTodosLosComprobantes() {
 
   const { data: facturas, error } = await supabase
     .from('facturas')
-    .select('id, trabajo_id, numero, fecha, monto, archivo_pdf_url')
+    .select('id, trabajo_id, numero, fecha, monto, pago_id, archivo_pdf_url')
     .order('creado_en', { ascending: true })
 
   if (error) return { error: error.message }
@@ -455,4 +461,24 @@ export async function regenerarTodosLosComprobantes() {
   revalidatePath('/facturas')
   revalidatePath('/documentos')
   return { success: true, actualizados, fallidos }
+}
+
+// Si se corrige el importe de un pago, el recibo que generó se actualiza igual.
+export async function actualizarReciboDePago(pagoId: string, nuevoMonto: number) {
+  const supabase = await createClient()
+  const { data: factura } = await supabase
+    .from('facturas')
+    .select('id, trabajo_id, numero, fecha, pago_id, archivo_pdf_url')
+    .eq('pago_id', pagoId)
+    .maybeSingle()
+  if (!factura) return {}
+
+  const { error } = await supabase.from('facturas').update({ monto: nuevoMonto }).eq('id', factura.id)
+  if (error) return { error: error.message }
+
+  const resultado = await regenerarPdfDeFactura(supabase, { ...factura, monto: nuevoMonto })
+  revalidatePath('/facturas')
+  revalidatePath('/documentos')
+  revalidatePath(`/trabajos/${factura.trabajo_id}`)
+  return resultado.error ? { error: resultado.error } : {}
 }

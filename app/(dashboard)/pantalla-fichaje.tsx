@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   descartarAvisoCorte,
   ficharEntrada,
+  ficharSalidaTrasCorte,
   solicitarFichajeFueraDeHorario,
 } from '@/lib/services/fichaje'
 import { cerrarSesion } from '@/lib/services/auth'
@@ -29,7 +30,7 @@ function hora(iso: string) {
 // Pantalla exclusiva para empleados: sin fichaje de entrada no se puede usar el sistema.
 export default function PantallaFichaje({ estado }: { estado: Estado }) {
   const router = useRouter()
-  const [dialogo, setDialogo] = useState(false)
+  const [dialogo, setDialogo] = useState<'entrada' | 'salida' | null>(null)
   const [procesando, setProcesando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState(estado.avisoCorte)
@@ -42,7 +43,7 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
     setError(null)
     try {
       const r = await ficharEntrada({ cajaCoincide: coincide })
-      setDialogo(false)
+      setDialogo(null)
       if (r.error) {
         setError(r.error)
         return
@@ -52,6 +53,24 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
       } else {
         router.refresh()
       }
+    } finally {
+      setProcesando(false)
+    }
+  }
+
+  async function salidaTrasCorte(coincide: boolean) {
+    setProcesando(true)
+    setError(null)
+    try {
+      const r = await ficharSalidaTrasCorte({ cajaCoincide: coincide })
+      setDialogo(null)
+      if (r.error) {
+        setError(r.error)
+        return
+      }
+      setAviso(null)
+      if (r.cajaPendiente) setResultado({ auditoria: false, caja: true })
+      else router.refresh()
     } finally {
       setProcesando(false)
     }
@@ -74,13 +93,22 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
     setAviso(null)
   }
 
+  // Corte automático sin nada en curso: se ofrece fichar la salida o pedir tiempo extra
+  const mostrarPanelCorte =
+    Boolean(aviso) &&
+    !resultado &&
+    !pidiendo &&
+    !estado.turnoActual &&
+    estado.solicitud?.estado !== 'PENDIENTE' &&
+    estado.solicitud?.estado !== 'APROBADA'
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
         <h1 className="text-xl font-semibold text-gray-900">Fichaje de entrada y salida de personal</h1>
         <p className="mt-1 text-sm text-gray-500">Hola, {estado.usuario.nombre}.</p>
 
-        {aviso && (
+        {aviso && !mostrarPanelCorte && (
           <div className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
             <p className="font-semibold">Tu fichaje se cortó automáticamente a las {hora(aviso.salida)}.</p>
             <button type="button" onClick={entendiAviso} className="mt-2 text-xs font-medium underline">
@@ -124,7 +152,7 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
             )}
             <button
               type="button"
-              onClick={() => setDialogo(true)}
+              onClick={() => setDialogo('entrada')}
               disabled={procesando}
               className="w-full rounded-md bg-green-600 px-4 py-4 text-base font-semibold text-white hover:bg-green-700 disabled:opacity-50"
             >
@@ -135,6 +163,30 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
                 Turno {estado.turnoActual.etiqueta}: el fichaje se corta solo a las {hora(estado.turnoActual.fin)}.
               </p>
             )}
+          </div>
+        ) : mostrarPanelCorte && aviso ? (
+          <div className="mt-5">
+            <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+              Corte automático: tu fichaje se cortó a las {hora(aviso.salida)}.
+            </p>
+            <button
+              type="button"
+              onClick={() => setDialogo('salida')}
+              disabled={procesando}
+              className="mt-4 w-full rounded-md bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            >
+              Fichar salida
+            </button>
+            <button
+              type="button"
+              onClick={() => setPidiendo(true)}
+              className="mt-2 w-full rounded-md border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              Solicitar tiempo extra
+            </button>
+            <p className="mt-2 text-xs text-gray-500">
+              Al fichar la salida se hace el control de caja. El tiempo extra necesita la autorización de un administrador.
+            </p>
           </div>
         ) : pidiendo ? (
           <div className="mt-5">
@@ -190,10 +242,10 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
 
       {dialogo && (
         <DialogoControlCaja
-          momento="entrada"
+          momento={dialogo}
           procesando={procesando}
-          onResponder={entrada}
-          onCancelar={() => setDialogo(false)}
+          onResponder={dialogo === 'salida' ? salidaTrasCorte : entrada}
+          onCancelar={() => setDialogo(null)}
         />
       )}
     </div>

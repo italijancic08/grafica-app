@@ -207,6 +207,13 @@ export async function ficharEntrada(opciones: { cajaCoincide: boolean }) {
     await createAdminClient().from('solicitudes_fichaje_extra').update({ estado: 'USADA' }).eq('id', solicitudId)
   }
 
+  // Si venía de un corte automático, el aviso ya no corresponde
+  await createAdminClient()
+    .from('fichajes')
+    .update({ aviso_corte_pendiente: false })
+    .eq('usuario_id', usuario.id)
+    .eq('aviso_corte_pendiente', true)
+
   const errorControl = await registrarControlCaja(usuario, data.id, 'ENTRADA', opciones.cajaCoincide)
   if (errorControl) {
     await createAdminClient().from('fichajes').delete().eq('id', data.id)
@@ -299,6 +306,46 @@ export async function solicitarFichajeFueraDeHorario(motivo: string): Promise<{ 
 
   revalidatePath('/autorizaciones')
   return { success: true }
+}
+
+// Después de un corte automático: el empleado ficha su salida (con el control de caja).
+// La hora de salida sigue siendo la del corte (12:00 o 20:00).
+export async function ficharSalidaTrasCorte(opciones: {
+  cajaCoincide: boolean
+}): Promise<{ error?: string; success?: boolean; cajaPendiente?: boolean }> {
+  if (typeof opciones?.cajaCoincide !== 'boolean') {
+    return { error: 'Confirmá el control de caja para fichar.' }
+  }
+
+  const usuario = await obtenerUsuarioActual()
+  if (!usuario) return { error: 'No autenticado' }
+
+  const supabase = await createClient()
+  const { data: fichaje } = await supabase
+    .from('fichajes')
+    .select('id')
+    .eq('usuario_id', usuario.id)
+    .eq('aviso_corte_pendiente', true)
+    .order('salida', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (!fichaje) return { error: 'No hay un corte automático pendiente.' }
+
+  const errorControl = await registrarControlCaja(usuario, fichaje.id, 'SALIDA', opciones.cajaCoincide)
+  if (errorControl) {
+    console.error('[Fichaje] control de caja (salida tras corte)', errorControl.message)
+    return { error: 'No se pudo registrar el control de caja. Probá de nuevo.' }
+  }
+
+  await createAdminClient()
+    .from('fichajes')
+    .update({ aviso_corte_pendiente: false })
+    .eq('id', fichaje.id)
+
+  revalidatePath('/fichaje')
+  revalidatePath('/autorizaciones')
+  return { success: true, cajaPendiente: !opciones.cajaCoincide }
 }
 
 // Marca como visto el aviso de "tu fichaje se cortó automáticamente"

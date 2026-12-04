@@ -6,7 +6,6 @@ import { revalidatePath } from 'next/cache'
 import type { EstadoOperativo } from '@/lib/types/trabajo'
 import { fechaHoyArgentina } from '@/lib/utils/formato'
 import { calcularPrecioConDescuento } from '@/lib/utils/descuento'
-import { generarComprobante } from '@/lib/services/facturas'
 
 export async function listarTrabajos(
   estados?: EstadoOperativo[],
@@ -335,16 +334,6 @@ export async function cambiarEstadoTrabajo(
   revalidatePath('/trabajos')
   revalidatePath(`/trabajos/${trabajoId}`)
 
-  // Generar el comprobante automáticamente al retirar. Si falla (por
-  // ejemplo, sin datos de empresa aún cargados) no revertimos el cambio
-  // de estado: el trabajo ya quedó como Retirado, solo avisamos.
-  if (nuevoEstado === 'RETIRADO') {
-    const resultadoComprobante = await generarComprobante(trabajoId)
-    if (resultadoComprobante.error) {
-      return { success: true, avisoComprobante: resultadoComprobante.error }
-    }
-  }
-
   return { success: true }
 }
 
@@ -360,7 +349,7 @@ const ESTADOS_FINALIZABLES: EstadoOperativo[] = [
 ]
 
 // Botón "Finalizado" de la ficha. notificado = respuesta a "¿Notificaste al cliente?"
-//   SÍ -> queda FINALIZADO con la fecha de notificación y se genera el recibo
+//   SÍ -> queda FINALIZADO con la fecha de notificación
 //   NO -> queda PENDIENTE_NOTIFICACION (sigue visible en Trabajos)
 export async function finalizarTrabajo(trabajoId: string, notificado: boolean) {
   const supabase = await createClient()
@@ -408,15 +397,6 @@ export async function finalizarTrabajo(trabajoId: string, notificado: boolean) {
   revalidatePath('/deudas')
   revalidatePath(`/trabajos/${trabajoId}`)
 
-  // El recibo se genera cuando el cliente ya fue notificado. Si falla no
-  // revertimos el cambio de estado: solo avisamos.
-  if (notificado) {
-    const resultadoComprobante = await generarComprobante(trabajoId)
-    if (resultadoComprobante.error) {
-      return { success: true, avisoComprobante: resultadoComprobante.error }
-    }
-  }
-
   return { success: true }
 }
 
@@ -461,11 +441,6 @@ export async function notificarCliente(trabajoId: string) {
   revalidatePath('/trabajos')
   revalidatePath('/deudas')
   revalidatePath(`/trabajos/${trabajoId}`)
-
-  const resultadoComprobante = await generarComprobante(trabajoId)
-  if (resultadoComprobante.error) {
-    return { success: true, avisoComprobante: resultadoComprobante.error }
-  }
 
   return { success: true }
 }

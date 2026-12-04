@@ -7,6 +7,7 @@ import { registrarAuditoria } from '@/lib/services/auditoria'
 import { errorSiNoEsAdministrador } from '@/lib/auth/roles'
 import { formatearMoneda } from '@/lib/utils/formato'
 import { errorSiCajaInhabilitada } from '@/lib/services/control-caja'
+import { generarComprobante, actualizarReciboDePago } from '@/lib/services/facturas'
 
 export async function listarPagosDeTrabajo(trabajoId: string) {
   const supabase = await createClient()
@@ -21,10 +22,8 @@ export async function listarPagosDeTrabajo(trabajoId: string) {
   return { data }
 }
 
-export async function registrarPago(input: PagoInput) {
-  const cajaBloqueada = await errorSiCajaInhabilitada()
-  if (cajaBloqueada) return { error: cajaBloqueada.error }
-
+// Registra el pago (y su movimiento de caja) sin generar el recibo.
+async function crearPago(input: PagoInput) {
   const parsed = pagoSchema.safeParse(input)
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message }
@@ -70,6 +69,23 @@ export async function registrarPago(input: PagoInput) {
   return { data }
 }
 
+// Cada vez que ingresa dinero de un trabajo se genera un recibo por ese importe.
+export async function registrarPago(input: PagoInput) {
+  const cajaBloqueada = await errorSiCajaInhabilitada()
+  if (cajaBloqueada) return { error: cajaBloqueada.error }
+
+  const pago = await crearPago(input)
+  if (pago.error || !pago.data) return { error: pago.error ?? 'No se pudo registrar el pago.' }
+
+  const recibo = await generarComprobante(pago.data.trabajo_id, {
+    pagoId: pago.data.id,
+    monto: Number(pago.data.importe),
+  })
+  if (recibo.error) console.error('[Pagos] recibo', recibo.error)
+
+  return { data: pago.data, avisoComprobante: recibo.error }
+}
+
 // Pago mixto: se registran DOS pagos (uno en efectivo y otro por transferencia)
 // para que la caja física y los comprobantes queden bien.
 export async function registrarPagoMixto(input: {
@@ -106,7 +122,7 @@ export async function registrarPagoMixto(input: {
   const nota = `Pago mixto: efectivo ${formatearMoneda(efectivo)} + transferencia ${formatearMoneda(transferencia)}`
   const observacion = input.observacion?.trim() ? `${nota}. ${input.observacion.trim()}` : nota
 
-  const pagoEfectivo = await registrarPago({
+  const pagoEfectivo = await crearPago({
     trabajo_id: input.trabajo_id,
     cliente_id: input.cliente_id,
     importe: efectivo,
@@ -118,7 +134,7 @@ export async function registrarPagoMixto(input: {
     return { error: pagoEfectivo.error ?? 'No se pudo registrar el pago en efectivo.' }
   }
 
-  const pagoTransferencia = await registrarPago({
+  const pagoTransferencia = await crearPago({
     trabajo_id: input.trabajo_id,
     cliente_id: input.cliente_id,
     importe: transferencia,
@@ -132,7 +148,17 @@ export async function registrarPagoMixto(input: {
     }
   }
 
-  return { data: { efectivo: pagoEfectivo.data, transferencia: pagoTransferencia.data } }
+  // Un solo recibo por el total cobrado (efectivo + transferencia)
+  const recibo = await generarComprobante(input.trabajo_id, {
+    pagoId: pagoEfectivo.data.id,
+    monto: efectivo + transferencia,
+  })
+  if (recibo.error) console.error('[Pagos] recibo (mixto)', recibo.error)
+
+  return {
+    data: { efectivo: pagoEfectivo.data, transferencia: pagoTransferencia.data },
+    avisoComprobante: recibo.error,
+  }
 }
 
 export async function actualizarPago(pagoId: string, input: PagoEditInput) {
@@ -216,6 +242,12 @@ export async function actualizarPago(pagoId: string, input: PagoEditInput) {
     },
   })
 
+  // Si el importe cambió, se actualiza el recibo de ese pago
+  if (Number(pagoActual.importe) !== Number(parsed.data.importe)) {
+    const recibo = await actualizarReciboDePago(pagoId, Number(parsed.data.importe))
+    if (recibo.error) console.error('[Pagos] actualizar recibo', recibo.error)
+  }
+
   revalidatePath(`/trabajos/${pagoActual.trabajo_id}`)
   revalidatePath('/caja')
   return { success: true }
@@ -264,8 +296,24 @@ export async function eliminarPago(pagoId: string) {
     }
   }
 
+  // El recibo del pago se busca antes, porque al borrar el pago pierde el vínculo
+  const { data: reciboDelPago } = await supabase
+    .from('facturas')
+    .select('id, archivo_pdf_url')
+    .eq('pago_id', pagoId)
+    .maybeSingle()
+
   const { error } = await supabase.rpc('eliminar_pago', { p_pago_id: pagoId })
   if (error) return { error: error.message }
+
+  if (reciboDelPago) {
+    await supabase.from('facturas').delete().eq('id', reciboDelPago.id)
+    if (reciboDelPago.archivo_pdf_url) {
+      await supabase.storage.from('comprobantes').remove([reciboDelPago.archivo_pdf_url])
+    }
+    revalidatePath('/facturas')
+    revalidatePath('/documentos')
+  }
 
   // Si tenía comprobante adjunto, se borra el archivo (si falla, no importa)
   if (pago.comprobante_url) {
