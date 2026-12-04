@@ -132,9 +132,45 @@ export async function obtenerTrabajosDeCliente(clienteId: string) {
   if (error) return { error: error.message }
   return { data }
 }
-// Solo un administrador puede eliminar clientes. Un cliente con historial
-// (trabajos, presupuestos, pagos o recibos) no se elimina, para no perder
-// datos de la contabilidad.
+async function contarHistorialCliente(id: string) {
+  const supabase = await createClient()
+  const contar = (tabla: string) =>
+    supabase.from(tabla).select('id', { count: 'exact', head: true }).eq('cliente_id', id)
+  const [trabajos, presupuestos, pagos, facturas] = await Promise.all([
+    contar('trabajos'),
+    contar('presupuestos'),
+    contar('pagos'),
+    contar('facturas'),
+  ])
+  return {
+    trabajos: trabajos.count ?? 0,
+    presupuestos: presupuestos.count ?? 0,
+    pagos: pagos.count ?? 0,
+    facturas: facturas.count ?? 0,
+  }
+}
+
+// Cantidad de registros que se van a eliminar junto con el cliente
+// (se usa para mostrar el mensaje de confirmación).
+export async function resumenHistorialCliente(id: string): Promise<{
+  error?: string
+  trabajos?: number
+  presupuestos?: number
+  pagos?: number
+  facturas?: number
+}> {
+  const sinPermiso = await errorSiNoEsAdministrador('Solo un administrador puede eliminar clientes.')
+  if (sinPermiso) return sinPermiso
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return { error: 'Datos inválidos.' }
+  }
+  return contarHistorialCliente(id)
+}
+
+// Solo un administrador puede eliminar clientes. Si el cliente tiene historial
+// (trabajos, presupuestos, pagos o recibos) se elimina todo junto, previa
+// confirmación en pantalla. Los movimientos de caja se conservan.
 export async function eliminarCliente(id: string): Promise<{ error?: string; success?: boolean }> {
   const sinPermiso = await errorSiNoEsAdministrador('Solo un administrador puede eliminar clientes.')
   if (sinPermiso) return sinPermiso
@@ -153,31 +189,10 @@ export async function eliminarCliente(id: string): Promise<{ error?: string; suc
     .maybeSingle()
   if (!cliente) return { error: 'El cliente no existe o ya fue eliminado.' }
 
-  const contar = (tabla: string) =>
-    supabase.from(tabla).select('id', { count: 'exact', head: true }).eq('cliente_id', id)
-  const [trabajos, presupuestos, pagos, facturas] = await Promise.all([
-    contar('trabajos'),
-    contar('presupuestos'),
-    contar('pagos'),
-    contar('facturas'),
-  ])
+  const historial = await contarHistorialCliente(id)
 
-  const enTrabajos = trabajos.count ?? 0
-  const otros = (presupuestos.count ?? 0) + (pagos.count ?? 0) + (facturas.count ?? 0)
-  if (enTrabajos > 0 || otros > 0) {
-    return {
-      error:
-        `No se puede eliminar a ${cliente.nombre_razon_social}: tiene ` +
-        `${enTrabajos} ${enTrabajos === 1 ? 'trabajo o presupuesto' : 'trabajos o presupuestos'}` +
-        `${otros > 0 ? ' y otros registros (pagos o recibos)' : ''} en su historial.`,
-    }
-  }
-
-  const { error } = await supabase.from('clientes').delete().eq('id', id)
+  const { error } = await supabase.rpc('eliminar_cliente_completo', { p_cliente_id: id })
   if (error) {
-    if (error.code === '23503') {
-      return { error: 'No se puede eliminar: el cliente está vinculado a otros registros.' }
-    }
     console.error('[Clientes] eliminar', error.message)
     return { error: 'No se pudo eliminar el cliente.' }
   }
@@ -187,10 +202,13 @@ export async function eliminarCliente(id: string): Promise<{ error?: string; suc
     accion: 'eliminar',
     entidad: 'cliente',
     entidadId: id,
-    detalle: { cliente },
+    detalle: { cliente, eliminado_junto_con: historial },
   })
 
   revalidatePath('/clientes')
   revalidatePath('/deudas')
+  revalidatePath('/trabajos')
+  revalidatePath('/presupuestos')
+  revalidatePath('/caja')
   return { success: true }
 }
