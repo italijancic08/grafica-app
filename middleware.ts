@@ -35,9 +35,11 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // getClaims() valida el JWT localmente (sin viaje de red a Supabase en cada
+  // request) y renueva el token si está por vencer. Las páginas y acciones
+  // siguen verificando el usuario con getUser() cuando necesitan datos sensibles.
+  const { data: claimsData } = await supabase.auth.getClaims()
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null
 
   const esRutaLogin = request.nextUrl.pathname.startsWith('/login')
 

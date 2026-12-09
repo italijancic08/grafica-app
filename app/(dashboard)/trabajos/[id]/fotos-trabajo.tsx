@@ -115,6 +115,8 @@ export default function FotosTrabajo({
                   <img
                     src={foto.url}
                     alt={foto.nombre ?? 'Foto del trabajo'}
+                    loading="lazy"
+                    decoding="async"
                     className="h-32 w-full object-cover"
                   />
                 </a>

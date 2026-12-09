@@ -17,7 +17,7 @@ export default function ExportarExcel({
   cajaFisica: number
 }) {
   function handleExportar() {
-    generarYDescargarExcelCaja(movimientos, mesFiltro, { totalIngresos, totalEgresos, cajaFisica })
+    void generarYDescargarExcelCaja(movimientos, mesFiltro, { totalIngresos, totalEgresos, cajaFisica })
   }
 
   return (

@@ -1,8 +1,11 @@
+import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { Rol } from '@/lib/types/usuario'
 
-export async function obtenerRolDelUsuario(): Promise<Rol | null> {
+// Se consulta una sola vez por request (antes se repetía en el layout, la
+// página y cada servicio que preguntaba "¿es administrador?").
+export const obtenerRolDelUsuario = cache(async (): Promise<Rol | null> => {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -15,7 +18,7 @@ export async function obtenerRolDelUsuario(): Promise<Rol | null> {
     .single()
 
   return (data?.rol as Rol | undefined) ?? null
-}
+})
 
 export async function esAdministrador(): Promise<boolean> {
   return (await obtenerRolDelUsuario()) === 'administrador'

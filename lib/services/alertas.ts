@@ -1,10 +1,13 @@
 'use server'
 
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import type { Alerta } from '@/lib/types/alerta'
 import { formatearFecha, formatearMoneda } from '@/lib/utils/formato'
 
-export async function obtenerAlertas() {
+// Se calcula una sola vez por request: el layout (contador del menú) y el panel
+// la pedían los dos, ejecutando 7 consultas cada vez.
+const cargarAlertas = cache(async () => {
   const supabase = await createClient()
 
   const [stockBajo, trabajosDemorados, trabajosNoRetirados, tercerizacionesDemoradas, pagosSinComprobante, trabajosSinNotificar, egresosSinComprobante] = await Promise.all([
@@ -122,4 +125,8 @@ export async function obtenerAlertas() {
   })
 
   return { data: alertas }
+})
+
+export async function obtenerAlertas() {
+  return cargarAlertas()
 }

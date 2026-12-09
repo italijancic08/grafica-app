@@ -29,7 +29,7 @@ export default function DescargarExcelMes({ mes }: { mes: string }) {
         .filter((m) => m.tipo === 'egreso' && m.medio_pago === 'efectivo')
         .reduce((acc, m) => acc + m.monto, 0)
 
-      generarYDescargarExcelCaja(movimientos, mes, {
+      await generarYDescargarExcelCaja(movimientos, mes, {
         totalIngresos,
         totalEgresos,
         cajaFisica: ingresosEfectivo - egresosEfectivo,

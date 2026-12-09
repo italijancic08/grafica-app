@@ -29,34 +29,38 @@ export default async function DashboardLayout({ children }: { children: React.Re
     perfil = data
   }
 
-  // Los empleados necesitan fichar la entrada para usar el sistema.
-  // Los administradores no tienen esta restricción.
-  if (user && perfil && perfil.rol !== 'administrador') {
-    const estadoFichaje = await obtenerEstadoFichaje()
-    if (!('error' in estadoFichaje) && !estadoFichaje.abierto) {
-      return (
-        <>
-          <GuardiaInactividad />
-          <PantallaFichaje estado={estadoFichaje} />
-        </>
-      )
-    }
+  const esAdmin = perfil?.rol === 'administrador'
+
+  // Todas las consultas del layout salen en paralelo (antes eran ~8 viajes a
+  // la base de datos uno detrás del otro en cada carga o revalidación).
+  const [estadoFichaje, tercerizacionesRes, cajaBloqueada, retirosPendientes, mensajesPendientes, resultadoAlertas] =
+    await Promise.all([
+      // Los empleados necesitan fichar la entrada para usar el sistema.
+      // Los administradores no tienen esta restricción.
+      user && perfil && !esAdmin ? obtenerEstadoFichaje() : Promise.resolve(null),
+      // Trabajos tercerizados que todavía no volvieron (para el aviso de arriba)
+      user
+        ? supabase
+            .from('tercerizaciones')
+            .select('id', { count: 'exact', head: true })
+            .neq('estado', 'VUELTO')
+        : Promise.resolve(null),
+      user && !esAdmin ? cajaInhabilitada() : Promise.resolve(false),
+      user ? contarSolicitudesPendientes() : Promise.resolve(0),
+      user ? listarMensajesPendientes() : Promise.resolve([]),
+      user ? obtenerAlertas() : Promise.resolve(null),
+    ])
+
+  if (estadoFichaje && !('error' in estadoFichaje) && !estadoFichaje.abierto) {
+    return (
+      <>
+        <GuardiaInactividad />
+        <PantallaFichaje estado={estadoFichaje} />
+      </>
+    )
   }
 
-  // Trabajos tercerizados que todavía no volvieron (para el aviso de arriba)
-  let tercerizacionesEnCurso = 0
-  if (user) {
-    const { count } = await supabase
-      .from('tercerizaciones')
-      .select('id', { count: 'exact', head: true })
-      .neq('estado', 'VUELTO')
-    tercerizacionesEnCurso = count ?? 0
-  }
-
-  const cajaBloqueada = user && perfil?.rol !== 'administrador' ? await cajaInhabilitada() : false
-  const retirosPendientes = user ? await contarSolicitudesPendientes() : 0
-  const mensajesPendientes = user ? await listarMensajesPendientes() : []
-  const resultadoAlertas = user ? await obtenerAlertas() : null
+  const tercerizacionesEnCurso = tercerizacionesRes?.count ?? 0
   const alertasActivas = resultadoAlertas?.data?.length ?? 0
 
   return (

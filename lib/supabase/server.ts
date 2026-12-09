@@ -1,10 +1,15 @@
+import { cache } from 'react'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-export async function createClient() {
+// Un solo cliente por request (React cache). Además, auth.getUser() se
+// memoriza durante el request: es una llamada de red a Supabase y el sistema
+// la hacía decenas de veces por pantalla (layout, página, roles, servicios).
+// Se invalida si el request cambia la sesión (login, logout, cambio de clave).
+export const createClient = cache(async () => {
   const cookieStore = await cookies()
 
-  return createServerClient(
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -24,4 +29,26 @@ export async function createClient() {
       },
     }
   )
-}
+
+  const auth = supabase.auth
+  const getUserOriginal = auth.getUser.bind(auth)
+  let memo: ReturnType<typeof getUserOriginal> | null = null
+
+  auth.getUser = ((jwt?: string) => {
+    if (jwt) return getUserOriginal(jwt)
+    if (!memo) memo = getUserOriginal()
+    return memo
+  }) as typeof auth.getUser
+
+  for (const nombre of ['signOut', 'signInWithPassword', 'updateUser', 'setSession'] as const) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const original = (auth[nombre] as any).bind(auth)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(auth as any)[nombre] = (...args: unknown[]) => {
+      memo = null
+      return original(...args)
+    }
+  }
+
+  return supabase
+})

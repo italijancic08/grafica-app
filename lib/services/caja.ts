@@ -44,6 +44,14 @@ export async function listarMovimientosDelMes(mes?: string) {
 // de cualquier mes, esté cerrado o no.
 export async function listarMesesConMovimientos() {
   const supabase = await createClient()
+
+  // Función SQL (migración 0053): devuelve solo los meses, sin traer todas las filas.
+  const { data: meses, error: errorRpc } = await supabase.rpc('meses_con_movimientos')
+  if (!errorRpc && Array.isArray(meses)) {
+    return { data: (meses as { mes: string }[]).map((m) => m.mes) }
+  }
+
+  // Si la migración todavía no se aplicó, se usa el método anterior.
   const { data, error } = await supabase
     .from('caja_movimientos')
     .select('fecha')
@@ -51,8 +59,8 @@ export async function listarMesesConMovimientos() {
 
   if (error) return { error: error.message }
 
-  const meses = Array.from(new Set((data ?? []).map((m) => m.fecha.slice(0, 7))))
-  return { data: meses }
+  const unicos = Array.from(new Set((data ?? []).map((m) => m.fecha.slice(0, 7))))
+  return { data: unicos }
 }
 
 export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput) {

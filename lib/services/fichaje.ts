@@ -69,21 +69,24 @@ export async function cerrarFichajesVencidos(usuarioId?: string) {
   const { data: abiertos } = await consulta
   const ahora = new Date()
 
-  for (const f of abiertos ?? []) {
-    const corte = corteDeFichaje(new Date(f.entrada))
-    if (!corte || corte > ahora) continue
-    await admin
-      .from('fichajes')
-      .update({
-        salida: corte.toISOString(),
-        horas_trabajadas: calcularHoras(f.entrada, corte),
-        corte_automatico: true,
-        aviso_corte_pendiente: true,
-        modificado_en: ahora.toISOString(),
-      })
-      .eq('id', f.id)
-      .is('salida', null)
-  }
+  // Los vencidos se cierran todos a la vez (antes, uno por uno).
+  await Promise.all(
+    (abiertos ?? []).map((f) => {
+      const corte = corteDeFichaje(new Date(f.entrada))
+      if (!corte || corte > ahora) return null
+      return admin
+        .from('fichajes')
+        .update({
+          salida: corte.toISOString(),
+          horas_trabajadas: calcularHoras(f.entrada, corte),
+          corte_automatico: true,
+          aviso_corte_pendiente: true,
+          modificado_en: ahora.toISOString(),
+        })
+        .eq('id', f.id)
+        .is('salida', null)
+    })
+  )
 }
 
 // Estado del fichaje del usuario actual (para la pantalla obligatoria de entrada)

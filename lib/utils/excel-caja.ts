@@ -1,13 +1,14 @@
-import * as XLSX from 'xlsx'
 import { ETIQUETAS_MEDIO_PAGO } from '@/lib/types/pago'
 import { ETIQUETAS_RUBRO, type MovimientoCaja } from '@/lib/types/caja'
 import { diaDelMes } from '@/lib/utils/formato'
 
-export function generarYDescargarExcelCaja(
+// xlsx pesa ~1 MB: se descarga recién cuando se pide el Excel, no con la página.
+export async function generarYDescargarExcelCaja(
   movimientos: MovimientoCaja[],
   mesFiltro: string,
   totales: { totalIngresos: number; totalEgresos: number; cajaFisica: number }
 ) {
+  const XLSX = await import('xlsx')
   const filas: Record<string, string | number>[] = movimientos.map((m) => ({
     Día: diaDelMes(m.fecha),
     Tipo: m.tipo === 'ingreso' ? 'Ingreso' : 'Egreso',
