@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard,
   ClipboardList,
+  Hammer,
   Users,
   FileSpreadsheet,
   CalendarDays,
@@ -34,6 +35,7 @@ const NAV_COMPARTIDA = [
   { nombre: 'Fichaje de personal', href: '/fichaje', icono: Clock3 },
   { nombre: 'Panel', href: '/', icono: LayoutDashboard },
   { nombre: 'Trabajos', href: '/trabajos', icono: ClipboardList },
+  { nombre: 'Producción', href: '/produccion', icono: Hammer },
   { nombre: 'Clientes', href: '/clientes', icono: Users },
   { nombre: 'Presupuestos', href: '/presupuestos', icono: FileSpreadsheet },
   { nombre: 'Turnos', href: '/turnos', icono: CalendarDays },

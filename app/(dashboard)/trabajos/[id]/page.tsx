@@ -11,6 +11,8 @@ import CambiarEstado from './cambiar-estado'
 import MuestraEnviada from './muestra-enviada'
 import FotosTrabajo from './fotos-trabajo'
 import { listarFotosDeTrabajo } from '@/lib/services/fotos-trabajo'
+import { listarTareasDeTrabajo } from '@/lib/services/tareas-trabajo'
+import SeccionProduccion from './seccion-produccion'
 import { etiquetaEstadoPresupuesto } from '@/lib/utils/estado-presupuesto'
 import SeccionPagos from './pagos'
 import SeccionTercerizacion from './tercerizar'
@@ -70,6 +72,8 @@ if (esPresupuesto) {
   const { data: mesesCerrados } = esTrabajo ? await listarMesesCerrados() : { data: [] }
   const { data: comprobantes } = esTrabajo ? await listarComprobantesDeTrabajo(id) : { data: [] }
   const { data: fotos } = await listarFotosDeTrabajo(id)
+  const { data: tareas } = esRechazado ? { data: [] } : await listarTareasDeTrabajo(id)
+  const trabajoCerrado = ['FINALIZADO', 'RETIRADO', 'CANCELADO'].includes(t.estado_operativo)
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -171,6 +175,18 @@ if (esPresupuesto) {
         fotos={fotos ?? []}
         editable={!esRechazado && !['FINALIZADO', 'RETIRADO', 'CANCELADO'].includes(t.estado_operativo)}
       />
+
+      {!esRechazado && (
+        <div className="mb-6">
+          <SeccionProduccion
+            trabajoId={t.id}
+            tareas={tareas ?? []}
+            rubro={t.rubro ?? null}
+            esPresupuesto={esPresupuesto}
+            editable={!trabajoCerrado}
+          />
+        </div>
+      )}
 
       {esPresupuesto && (
         <div className="rounded-2xl border border-white p-4 tarjeta-panel bg-white">

@@ -29,6 +29,8 @@ export const trabajoSchema = z.object({
   turno_fecha: z.string().optional(),
   turno_hora: z.string().optional(),
   instalador_id: z.uuid().optional().or(z.literal('')),
+  // Tareas de producción cargadas al crear el presupuesto (opcional)
+  tareas: z.array(z.string().trim().min(1).max(120, 'Cada tarea puede tener hasta 120 caracteres')).max(30, 'Máximo 30 tareas').optional(),
 }).refine((datos) => !!datos.cliente_id || !!datos.empresa_cliente_id, {
   message: 'Seleccioná un cliente o una empresa',
   path: ['cliente_id'],

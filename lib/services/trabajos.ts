@@ -95,6 +95,20 @@ export async function crearTrabajo(input: TrabajoInput) {
     }
   }
 
+  // Tareas de producción (si se cargaron). Un fallo acá no cancela el presupuesto:
+  // se pueden volver a cargar desde la ficha.
+  const tareas = (parsed.data.tareas ?? []).map((t) => t.trim()).filter(Boolean)
+  let avisoTareas: string | undefined
+  if (tareas.length > 0) {
+    const { error: errorTareas } = await supabase.from('trabajo_tareas').insert(
+      tareas.map((titulo, i) => ({ trabajo_id: data.id, titulo, orden: i + 1 }))
+    )
+    if (errorTareas) {
+      console.error('Error al crear tareas de producción:', errorTareas.message)
+      avisoTareas = 'El presupuesto se creó, pero no se pudieron guardar las tareas de producción. Cargalas desde la ficha.'
+    }
+  }
+
   await supabase.from('auditoria').insert({
     usuario_id: user?.id,
     accion: 'crear',
@@ -111,7 +125,7 @@ export async function crearTrabajo(input: TrabajoInput) {
   revalidatePath('/presupuestos')
   revalidatePath('/trabajos')
   revalidatePath('/turnos')
-  return { data }
+  return { data, avisoTareas }
 }
 
 export async function actualizarTrabajo(trabajoId: string, input: TrabajoEditInput) {

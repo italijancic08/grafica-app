@@ -9,6 +9,7 @@ import SelectorCliente from '../../clientes/selector-cliente'
 import SelectorEmpresa from '../../clientes/selector-empresa'
 import CamposDescuento from '../campos-descuento'
 import type { EmpresaCliente } from '@/lib/types/empresa-cliente'
+import TareasBorrador from './tareas-borrador'
 
 type Instalador = { id: string; nombre: string }
 
@@ -35,6 +36,7 @@ export default function FormularioTrabajo({
   const [turnoHora, setTurnoHora] = useState('')
   const [instaladorId, setInstaladorId] = useState('')
   const [instaladores, setInstaladores] = useState<Instalador[]>([])
+  const [tareas, setTareas] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
 
@@ -79,6 +81,7 @@ export default function FormularioTrabajo({
         turno_fecha: turnoFecha,
         turno_hora: turnoHora,
         instalador_id: instaladorId,
+        tareas,
       })
       if (resultado.error) { setError(resultado.error); return }
       router.push(`/trabajos/${resultado.data.id}`)
@@ -173,6 +176,8 @@ export default function FormularioTrabajo({
           {instaladores.length === 0 && <p className="text-xs text-amber-700">Todavía no hay instaladores cargados. Podés agregarlos desde Turnos.</p>}
         </div>}
       </div>
+
+      <TareasBorrador tareas={tareas} onChange={setTareas} rubro={rubro} />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button type="submit" disabled={cargando} className="rounded-xl bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors">{cargando ? 'Guardando...' : 'Guardar presupuesto'}</button>
