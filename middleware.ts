@@ -12,6 +12,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // La pantalla de producción (monitor del taller) no usa sesión: se protege con
+  // el token PANTALLA_TOKEN, así no la afecta el cierre por inactividad.
+  if (
+    request.nextUrl.pathname === '/pantalla' ||
+    request.nextUrl.pathname.startsWith('/api/pantalla')
+  ) {
+    return NextResponse.next()
+  }
+
   let response = NextResponse.next({
     request,
   })
