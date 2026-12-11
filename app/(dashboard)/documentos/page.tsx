@@ -11,22 +11,17 @@ import { esAdministrador } from '@/lib/auth/roles'
 
 export default async function DocumentosPage() {
   const administrador = await esAdministrador()
-  const {
-    data: facturas,
-    error: errorFacturas,
-  } = await listarTodasLasFacturas()
-
-  const {
-    data: meses,
-    error: errorMeses,
-  } = await listarMesesConMovimientos()
-
-  const {
-    data: liquidaciones,
-    error: errorLiquidaciones,
-  } = administrador
-    ? await listarLiquidaciones()
-    : { data: undefined, error: undefined }
+  const [
+    { data: facturas, error: errorFacturas },
+    { data: meses, error: errorMeses },
+    { data: liquidaciones, error: errorLiquidaciones },
+  ] = await Promise.all([
+    listarTodasLasFacturas(),
+    listarMesesConMovimientos(),
+    administrador
+      ? listarLiquidaciones()
+      : Promise.resolve({ data: undefined, error: undefined }),
+  ])
 
   return (
     <div className="p-8">

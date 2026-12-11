@@ -24,9 +24,11 @@ export default async function CajaPage({
   const esMesActualOFuturo = mesFiltro >= mesActualArgentina()
   const esMesFuturo = mesFiltro > mesActualArgentina()
 
-  const { data: movimientos, error } = await listarMovimientosDelMes(mesFiltro)
-  const solicitudesRetiro = await listarSolicitudesRecientes()
-  const { data: cierre } = await obtenerCierreDelMes(mesNum, anioNum)
+  const [{ data: movimientos, error }, solicitudesRetiro, { data: cierre }] = await Promise.all([
+    listarMovimientosDelMes(mesFiltro),
+    listarSolicitudesRecientes(),
+    obtenerCierreDelMes(mesNum, anioNum),
+  ])
   const bloqueado = (cierre?.cerrado ?? false) || esMesFuturo
 
   // Historial visible: para empleados, solo lo cargado desde que empezó el turno vigente

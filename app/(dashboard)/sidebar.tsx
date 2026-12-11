@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, use, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -21,7 +21,6 @@ import {
   BarChart3,
   History,
   Settings,
-  LogOut,
   Bell,
   MessageSquare,
   ShieldCheck,
@@ -30,6 +29,7 @@ import {
 } from 'lucide-react'
 
 import { cerrarSesion } from '@/lib/services/auth'
+import BotonCerrarSesion from './boton-cerrar-sesion'
 
 const NAV_COMPARTIDA = [
   { nombre: 'Fichaje de personal', href: '/fichaje', icono: Clock3 },
@@ -66,14 +66,26 @@ type ItemNavegacion = {
   icono: typeof LayoutDashboard
 }
 
+// Puntito rojo de notificaciones: espera la promesa sin frenar el resto del menú.
+function PuntoAlertas({ alertas }: { alertas: Promise<number> }) {
+  const cantidad = use(alertas)
+  if (cantidad <= 0) return null
+  return (
+    <span
+      aria-label={`${cantidad} notificaciones`}
+      className="size-2.5 shrink-0 rounded-full bg-red-500"
+    />
+  )
+}
+
 export default function Sidebar({
   nombre,
   rol,
-  alertas = 0,
+  alertas,
 }: {
   nombre: string
   rol: string
-  alertas?: number
+  alertas: Promise<number>
 }) {
   const pathname = usePathname()
   const esAdministrador = rol === 'administrador'
@@ -105,11 +117,10 @@ export default function Sidebar({
       >
         <Icono size={18} strokeWidth={1.75} className="shrink-0" />
         <span className="min-w-0 flex-1 truncate">{nombre}</span>
-        {href === '/alertas' && alertas > 0 && (
-          <span
-            aria-label={`${alertas} notificaciones`}
-            className="size-2.5 shrink-0 rounded-full bg-red-500"
-          />
+        {href === '/alertas' && (
+          <Suspense fallback={null}>
+            <PuntoAlertas alertas={alertas} />
+          </Suspense>
         )}
       </Link>
     )
@@ -214,14 +225,7 @@ export default function Sidebar({
       </nav>
 
       <form action={cerrarSesion} className="relative mt-1 shrink-0">
-        <button
-          type="submit"
-          title="Cerrar sesión"
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.07] hover:text-white"
-        >
-          <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
-          <span>Cerrar sesión</span>
-        </button>
+        <BotonCerrarSesion />
       </form>
     </aside>
     </>

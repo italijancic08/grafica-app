@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2, X } from 'lucide-react'
 import {
   agregarTarea,
@@ -37,7 +36,6 @@ export default function ChecklistTareas({
   compacto?: boolean
   puedeFinalizar?: boolean
 }) {
-  const router = useRouter()
   const [items, setItems] = useState(tareas)
   const [nueva, setNueva] = useState('')
   const [editandoId, setEditandoId] = useState<string | null>(null)
@@ -75,7 +73,8 @@ export default function ChecklistTareas({
         alError?.()
         return false
       }
-      router.refresh()
+      // Las acciones ya revalidan la pantalla: un router.refresh() extra
+      // la renderizaba por segunda vez.
       return true
     } catch (err) {
       console.error(err)
@@ -88,15 +87,27 @@ export default function ChecklistTareas({
   }
 
   function tildar(tarea: TareaTrabajo) {
-    if (!puedeTildar || ocupado) return
+    if (!puedeTildar) return
     const completada = !tarea.completada
-    const anteriores = items
-    // Se marca al instante; si el servidor falla, se vuelve atrás
-    setItems((prev) => prev.map((t) => (t.id === tarea.id ? { ...t, completada } : t)))
-    ejecutar(
-      () => alternarTarea(tarea.id, trabajoId, completada),
-      () => setItems(anteriores)
-    )
+    const poner = (valor: boolean) =>
+      setItems((prev) => prev.map((t) => (t.id === tarea.id ? { ...t, completada: valor } : t)))
+
+    // Se marca al instante y no se bloquea nada: se pueden tildar varias
+    // tareas seguidas. Si el servidor falla, solo esa tarea vuelve atrás.
+    setError(null)
+    poner(completada)
+    alternarTarea(tarea.id, trabajoId, completada)
+      .then((r) => {
+        if (r.error) {
+          setError(r.error)
+          poner(!completada)
+        }
+      })
+      .catch((err) => {
+        console.error(err)
+        setError('Ocurrió un error inesperado.')
+        poner(!completada)
+      })
   }
 
   async function agregar(titulo: string) {
@@ -160,7 +171,7 @@ export default function ChecklistTareas({
               <button
                 type="button"
                 onClick={() => tildar(t)}
-                disabled={!puedeTildar || ocupado}
+                disabled={!puedeTildar}
                 role="checkbox"
                 aria-checked={t.completada}
                 aria-label={`${t.completada ? 'Destildar' : 'Tildar'}: ${t.titulo}`}

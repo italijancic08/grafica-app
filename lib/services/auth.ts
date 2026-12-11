@@ -1,11 +1,37 @@
 'use server'
 
+import { cookies } from 'next/headers'
+import { after } from 'next/server'
 import { redirect } from 'next/navigation'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
 export async function cerrarSesion() {
   const supabase = await createClient()
-  await supabase.auth.signOut()
+  const cookieStore = await cookies()
+
+  // El token se lee de la cookie (sin red) para revocar la sesión DESPUÉS de
+  // responder. Antes el logout esperaba el viaje a Supabase Auth.
+  const { data: { session } } = await supabase.auth.getSession()
+  const token = session?.access_token
+
+  // La sesión se borra al instante: cookies de Supabase y marca de actividad.
+  for (const c of cookieStore.getAll()) {
+    if (c.name.startsWith('sb-') || c.name === 'ultima_actividad') {
+      cookieStore.delete(c.name)
+    }
+  }
+
+  if (token) {
+    after(async () => {
+      try {
+        await createAdminClient().auth.admin.signOut(token, 'local')
+      } catch {
+        /* la cookie ya se borró; el token vence solo */
+      }
+    })
+  }
+
   redirect('/login')
 }
 

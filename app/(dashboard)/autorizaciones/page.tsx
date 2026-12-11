@@ -11,9 +11,11 @@ import AccionesFichaje from './acciones-fichaje'
 
 export default async function AutorizacionesPage() {
   await redirigirSiNoEsAdministrador()
-  const { data: solicitudes, error } = await listarSolicitudesPendientes()
-  const { data: fichajes } = await listarFichajesFueraDeHorarioPendientes()
-  const { data: controles } = await listarControlesCajaPendientes()
+  const [{ data: solicitudes, error }, { data: fichajes }, { data: controles }] = await Promise.all([
+    listarSolicitudesPendientes(),
+    listarFichajesFueraDeHorarioPendientes(),
+    listarControlesCajaPendientes(),
+  ])
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">

@@ -7,10 +7,11 @@ import FilaUsuario from './fila-usuario'
 export default async function UsuariosPage() {
   await redirigirSiNoEsAdministrador()
 
-  const { data: usuarios, error } = await listarUsuarios()
-
   const supabase = await createClient()
-  const { data: { user: usuarioActual } } = await supabase.auth.getUser()
+  const [{ data: usuarios, error }, { data: { user: usuarioActual } }] = await Promise.all([
+    listarUsuarios(),
+    supabase.auth.getUser(),
+  ])
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">

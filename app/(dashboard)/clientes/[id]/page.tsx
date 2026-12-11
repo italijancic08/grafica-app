@@ -24,9 +24,11 @@ export default async function FichaClientePage({
 
   if (error || !cliente) notFound()
 
-  const { data: trabajos } = await obtenerTrabajosDeCliente(id)
-  const { data: empresas } = await listarEmpresasClientes()
-  const administrador = await esAdministrador()
+  const [{ data: trabajos }, { data: empresas }, administrador] = await Promise.all([
+    obtenerTrabajosDeCliente(id),
+    listarEmpresasClientes(),
+    esAdministrador(),
+  ])
 
   // Los presupuestos (pendientes o rechazados) no cuentan como compra ni como deuda
   const trabajosAceptados = trabajos?.filter(

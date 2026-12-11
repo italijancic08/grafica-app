@@ -34,9 +34,37 @@ export const createClient = cache(async () => {
   const getUserOriginal = auth.getUser.bind(auth)
   let memo: ReturnType<typeof getUserOriginal> | null = null
 
+  // getUser() sin token ahora se resuelve con getClaims(): valida la firma del
+  // JWT localmente (sin viaje de red a Supabase Auth, ~100-300 ms cada vez) y
+  // renueva el token si venció. Solo si no se puede validar localmente se
+  // cae al getUser() original. Con token explícito se mantiene el original.
   auth.getUser = ((jwt?: string) => {
     if (jwt) return getUserOriginal(jwt)
-    if (!memo) memo = getUserOriginal()
+    if (!memo) {
+      memo = (async () => {
+        try {
+          const { data, error } = await auth.getClaims()
+          const claims = data?.claims
+          if (!error && claims?.sub) {
+            return {
+              data: {
+                user: {
+                  id: claims.sub,
+                  email: (claims as { email?: string }).email,
+                  role: claims.role,
+                  aud: claims.aud,
+                },
+              },
+              error: null,
+            }
+          }
+          if (!error) return { data: { user: null }, error: null }
+        } catch {
+          /* se cae al método original */
+        }
+        return getUserOriginal()
+      })() as unknown as ReturnType<typeof getUserOriginal>
+    }
     return memo
   }) as typeof auth.getUser
 

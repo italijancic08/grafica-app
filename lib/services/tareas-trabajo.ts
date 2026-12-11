@@ -101,10 +101,13 @@ export async function agregarTarea(trabajoId: string, titulo: string) {
 
 export async function alternarTarea(tareaId: string, trabajoId: string, completada: boolean) {
   const supabase = await createClient()
-  const errorEstado = await validarTrabajoAbierto(supabase, trabajoId)
-  if (errorEstado) return { error: errorEstado }
 
-  const { data: { user } } = await supabase.auth.getUser()
+  // La validación del estado y la lectura del usuario salen en paralelo.
+  const [errorEstado, { data: { user } }] = await Promise.all([
+    validarTrabajoAbierto(supabase, trabajoId),
+    supabase.auth.getUser(),
+  ])
+  if (errorEstado) return { error: errorEstado }
 
   const { data, error } = await supabase
     .from('trabajo_tareas')
@@ -120,7 +123,10 @@ export async function alternarTarea(tareaId: string, trabajoId: string, completa
   if (error) return { error: error.message }
   if (!data || data.length === 0) return { error: 'No se encontró la tarea.' }
 
-  refrescar(trabajoId)
+  // Sin revalidatePath a propósito: el checklist ya muestra el tilde al
+  // instante y re-renderizar toda la pantalla (layout + consultas) por cada
+  // tilde era lo que hacía lento el tildado. Las demás pantallas piden datos
+  // frescos al navegar.
   return { success: true }
 }
 

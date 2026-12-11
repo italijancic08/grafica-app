@@ -1,23 +1,33 @@
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import type { Rol } from '@/lib/types/usuario'
 
-// Se consulta una sola vez por request (antes se repetía en el layout, la
-// página y cada servicio que preguntaba "¿es administrador?").
+// Perfil (nombre y rol) del usuario autenticado: UNA sola consulta por request.
+// Antes el layout leía "usuarios" y roles.ts la volvía a leer solo para el rol.
+// Se lee con el cliente admin (el id sale del JWT ya validado) para que el
+// nombre y el rol se vean aunque las políticas RLS no dejen leer la propia fila.
+export const obtenerPerfilActual = cache(
+  async (): Promise<{ id: string; nombre: string; rol: Rol } | null> => {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) return null
+
+    const { data } = await createAdminClient()
+      .from('usuarios')
+      .select('nombre, rol')
+      .eq('id', user.id)
+      .single()
+
+    if (!data) return null
+    return { id: user.id, nombre: data.nombre as string, rol: data.rol as Rol }
+  }
+)
+
 export const obtenerRolDelUsuario = cache(async (): Promise<Rol | null> => {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) return null
-
-  const { data } = await supabase
-    .from('usuarios')
-    .select('rol')
-    .eq('id', user.id)
-    .single()
-
-  return (data?.rol as Rol | undefined) ?? null
+  return (await obtenerPerfilActual())?.rol ?? null
 })
 
 export async function esAdministrador(): Promise<boolean> {

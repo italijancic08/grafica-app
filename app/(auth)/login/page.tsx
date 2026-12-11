@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
 export default function LoginPage() {
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -29,15 +29,15 @@ export default function LoginPage() {
       password,
     })
 
-    setCargando(false)
-
     if (error) {
+      setCargando(false)
       setError('Email o contraseña incorrectos.')
       return
     }
 
-    router.push('/')
-    router.refresh()
+    // Una sola navegación (antes push + refresh renderizaban el panel dos
+    // veces). El botón queda en "Ingresando..." hasta que carga el panel.
+    router.replace('/')
   }
 
   return (

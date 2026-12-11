@@ -39,11 +39,12 @@ const esPresupuesto = t.estado_operativo === 'PRESUPUESTO'
 const esRechazado = t.estado_operativo === 'RECHAZADO'
 const esTrabajo = !esPresupuesto && !esRechazado
 
-let permiteTrabajosGratis = false
-
-if (esPresupuesto) {
+// Todas las consultas de la ficha salen en paralelo (antes eran ~9 viajes
+// a la base de datos uno detrás del otro).
+const vacio = { data: [] as never[] }
+const consultarGratis = async () => {
+  if (!esPresupuesto) return false
   const supabase = await createClient()
-
   const { data: autorizado, error: errorAutorizacion } =
     await supabase.rpc('cliente_puede_recibir_gratis', {
       p_cliente_id: t.cliente_id,
@@ -56,23 +57,34 @@ if (esPresupuesto) {
       errorAutorizacion.message
     )
   }
-
-  permiteTrabajosGratis = !errorAutorizacion && autorizado === true
+  return !errorAutorizacion && autorizado === true
 }
 
-
+const [
+  permiteTrabajosGratis,
+  { data: clientes },
+  { data: empresas },
+  { data: pagos },
+  { data: tercerizaciones },
+  administrador,
+  { data: mesesCerrados },
+  { data: comprobantes },
+  { data: fotos },
+  { data: tareas },
+] = await Promise.all([
+  consultarGratis(),
   // La lista de clientes solo hace falta para poder cambiar el cliente de un presupuesto
-  const { data: clientes } = esPresupuesto ? await listarClientes() : { data: [] }
-  const { data: empresas } = await listarEmpresasClientes()
-
+  esPresupuesto ? listarClientes() : Promise.resolve(vacio),
+  listarEmpresasClientes(),
   // Pagos, tercerizaciones y comprobantes solo existen una vez aceptado el trabajo
-  const { data: pagos } = esTrabajo ? await listarPagosDeTrabajo(id) : { data: [] }
-  const { data: tercerizaciones } = esTrabajo ? await listarTercerizacionesDeTrabajo(id) : { data: [] }
-  const administrador = await esAdministrador()
-  const { data: mesesCerrados } = esTrabajo ? await listarMesesCerrados() : { data: [] }
-  const { data: comprobantes } = esTrabajo ? await listarComprobantesDeTrabajo(id) : { data: [] }
-  const { data: fotos } = await listarFotosDeTrabajo(id)
-  const { data: tareas } = esRechazado ? { data: [] } : await listarTareasDeTrabajo(id)
+  esTrabajo ? listarPagosDeTrabajo(id) : Promise.resolve(vacio),
+  esTrabajo ? listarTercerizacionesDeTrabajo(id) : Promise.resolve(vacio),
+  esAdministrador(),
+  esTrabajo ? listarMesesCerrados() : Promise.resolve(vacio),
+  esTrabajo ? listarComprobantesDeTrabajo(id) : Promise.resolve(vacio),
+  listarFotosDeTrabajo(id),
+  esRechazado ? Promise.resolve(vacio) : listarTareasDeTrabajo(id),
+])
   const trabajoCerrado = ['FINALIZADO', 'RETIRADO', 'CANCELADO'].includes(t.estado_operativo)
 
   return (
