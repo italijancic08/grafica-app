@@ -94,6 +94,7 @@ export default async function ProduccionPage() {
                     puedeTildar
                     puedeEditar={false}
                     compacto
+                    puedeFinalizar
                   />
                 )}
               </div>

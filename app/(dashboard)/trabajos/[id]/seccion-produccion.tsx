@@ -8,12 +8,14 @@ export default function SeccionProduccion({
   rubro,
   esPresupuesto,
   editable,
+  puedeFinalizar,
 }: {
   trabajoId: string
   tareas: TareaTrabajo[]
   rubro: RubroTrabajo | null
   esPresupuesto: boolean
   editable: boolean
+  puedeFinalizar: boolean
 }) {
   return (
     <div className="rounded-2xl border border-white bg-white p-4 tarjeta-panel">
@@ -30,6 +32,7 @@ export default function SeccionProduccion({
         rubro={rubro}
         puedeTildar={editable && !esPresupuesto}
         puedeEditar={editable}
+        puedeFinalizar={puedeFinalizar}
       />
     </div>
   )

@@ -15,6 +15,7 @@ import type { RubroTrabajo } from '@/lib/types/trabajo'
 import { MAX_LARGO_TAREA, MAX_TAREAS_POR_TRABAJO, tareasRapidasParaRubro } from '@/lib/utils/tareas-rapidas'
 import { formatearFecha } from '@/lib/utils/formato'
 import BarraProgresoTareas from './barra-progreso-tareas'
+import FinalizarDesdeTareas from './finalizar-desde-tareas'
 
 // Lista de tareas de un trabajo, estilo "misiones": se tildan y se tachan.
 // - compacto: solo tildar (se usa en las tarjetas de la pantalla Producción).
@@ -26,6 +27,7 @@ export default function ChecklistTareas({
   puedeTildar,
   puedeEditar,
   compacto = false,
+  puedeFinalizar = false,
 }: {
   trabajoId: string
   tareas: TareaTrabajo[]
@@ -33,6 +35,7 @@ export default function ChecklistTareas({
   puedeTildar: boolean
   puedeEditar: boolean
   compacto?: boolean
+  puedeFinalizar?: boolean
 }) {
   const router = useRouter()
   const [items, setItems] = useState(tareas)
@@ -41,19 +44,25 @@ export default function ChecklistTareas({
   const [tituloEditado, setTituloEditado] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Tareas que ya se muestran pero todavía se están guardando
+  const [pendientes, setPendientes] = useState<string[]>([])
 
   // Si el servidor trae datos nuevos (refresh), se reemplazan los locales
   const [tareasPrevias, setTareasPrevias] = useState(tareas)
   if (tareas !== tareasPrevias) {
     setTareasPrevias(tareas)
     setItems(tareas)
+    // Las que ya llegaron del servidor dejan de estar pendientes
+    setPendientes((prev) => prev.filter((p) => !tareas.some((t) => t.titulo.toLowerCase() === p.toLowerCase())))
   }
 
   const hechas = items.filter((t) => t.completada).length
-  const todoListo = items.length > 0 && hechas === items.length
+  const total = items.length + pendientes.length
+  const todoListo = total > 0 && hechas === total
+  const titulos = [...items.map((t) => t.titulo), ...pendientes].map((t) => t.toLowerCase())
 
   const rapidas = tareasRapidasParaRubro(rubro).filter(
-    (r) => !items.some((t) => t.titulo.toLowerCase() === r.toLowerCase())
+    (r) => !titulos.includes(r.toLowerCase())
   )
 
   async function ejecutar(accion: () => Promise<{ error?: string }>, alError?: () => void) {
@@ -91,10 +100,27 @@ export default function ChecklistTareas({
   }
 
   async function agregar(titulo: string) {
-    const texto = titulo.trim()
-    if (!texto) return
-    const ok = await ejecutar(() => agregarTarea(trabajoId, texto))
-    if (ok) setNueva('')
+    const texto = titulo.trim().replace(/\s+/g, ' ')
+    if (!texto || total >= MAX_TAREAS_POR_TRABAJO) return
+    if (titulos.includes(texto.toLowerCase())) {
+      setError('Esa tarea ya está en la lista.')
+      return
+    }
+
+    // Se muestra al instante y se guarda por detrás, sin bloquear los botones
+    setError(null)
+    setNueva('')
+    setPendientes((prev) => [...prev, texto])
+
+    try {
+      const resultado = await agregarTarea(trabajoId, texto)
+      if (!resultado.error) return
+      setError(`No se pudo agregar "${texto}": ${resultado.error}`)
+    } catch (err) {
+      console.error(err)
+      setError(`No se pudo agregar "${texto}".`)
+    }
+    setPendientes((prev) => prev.filter((p) => p !== texto))
   }
 
   async function guardarEdicion(tareaId: string) {
@@ -108,13 +134,13 @@ export default function ChecklistTareas({
 
   return (
     <div>
-      {items.length > 0 && (
+      {total > 0 && (
         <div className="mb-3">
-          <BarraProgresoTareas hechas={hechas} total={items.length} />
+          <BarraProgresoTareas hechas={hechas} total={total} />
         </div>
       )}
 
-      {items.length === 0 && (
+      {total === 0 && (
         <p className="mb-3 text-sm text-slate-500">
           Todavía no hay tareas. Agregá lo que hay que hacer para este trabajo.
         </p>
@@ -209,6 +235,13 @@ export default function ChecklistTareas({
             </li>
           )
         })}
+
+        {pendientes.map((p) => (
+          <li key={p} className="flex items-center gap-2 px-2 py-1.5">
+            <span className="size-6 shrink-0 rounded-lg border-2 border-slate-300 bg-white" aria-hidden="true" />
+            <span className="min-w-0 flex-1 break-words text-sm font-medium text-slate-800">{p}</span>
+          </li>
+        ))}
       </ul>
 
       {todoListo && (
@@ -217,9 +250,11 @@ export default function ChecklistTareas({
         </p>
       )}
 
+      {todoListo && puedeFinalizar && <FinalizarDesdeTareas trabajoId={trabajoId} />}
+
       {puedeEditar && !compacto && (
         <div className="mt-4">
-          {items.length < MAX_TAREAS_POR_TRABAJO ? (
+          {total < MAX_TAREAS_POR_TRABAJO ? (
             <>
               <form
                 className="flex gap-2"
@@ -237,7 +272,7 @@ export default function ChecklistTareas({
                 />
                 <button
                   type="submit"
-                  disabled={ocupado || !nueva.trim()}
+                  disabled={!nueva.trim()}
                   className="flex items-center gap-1 rounded-xl bg-navy-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-700 disabled:opacity-50"
                 >
                   <Plus size={16} /> Agregar
@@ -251,7 +286,6 @@ export default function ChecklistTareas({
                     <button
                       key={r}
                       type="button"
-                      disabled={ocupado}
                       onClick={() => agregar(r)}
                       className="rounded-full border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-navy-700 hover:text-navy-900 disabled:opacity-50"
                     >

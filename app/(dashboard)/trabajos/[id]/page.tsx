@@ -184,6 +184,7 @@ if (esPresupuesto) {
             rubro={t.rubro ?? null}
             esPresupuesto={esPresupuesto}
             editable={!trabajoCerrado}
+            puedeFinalizar={esTrabajo && !trabajoCerrado && t.estado_operativo !== 'PENDIENTE_NOTIFICACION'}
           />
         </div>
       )}

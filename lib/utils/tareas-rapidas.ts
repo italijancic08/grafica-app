@@ -6,8 +6,8 @@ const TAREAS_RAPIDAS = [
   'Despuntillado',
   'Sublimación',
   'Armado',
-  'Colocación',
   'Empaquetado',
+  'Colocación',
 ]
 
 // Recibe el rubro porque otras pantallas todavía lo envían, pero ya no se usa.
