@@ -1,8 +1,5 @@
-import type { RubroTrabajo } from '@/lib/types/trabajo'
-
-// Tareas típicas que se ofrecen como botones al cargar un trabajo.
-// Las de todos los rubros, más las que aplican solo a algunos.
-const TAREAS_COMUNES = [
+// Tareas rápidas que se ofrecen como botones. Son las mismas para todos los rubros.
+const TAREAS_RAPIDAS = [
   'Diseño',
   'Impresión',
   'Corte',
@@ -10,14 +7,12 @@ const TAREAS_COMUNES = [
   'Sublimación',
   'Armado',
   'Colocación',
+  'Empaquetado',
 ]
 
-const TAREAS_POR_RUBRO: Partial<Record<RubroTrabajo, string[]>> = {
-  calcomanias_rotuladas: ['Posicionador'],
-}
-
-export function tareasRapidasParaRubro(rubro: RubroTrabajo | '' | null | undefined): string[] {
-  return [...TAREAS_COMUNES, ...(rubro ? (TAREAS_POR_RUBRO[rubro] ?? []) : [])]
+// Recibe el rubro porque otras pantallas todavía lo envían, pero ya no se usa.
+export function tareasRapidasParaRubro(_rubro?: unknown): string[] {
+  return TAREAS_RAPIDAS
 }
 
 export const MAX_TAREAS_POR_TRABAJO = 30
