@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { finalizarTrabajo } from '@/lib/services/trabajos'
+import { contarTercerizacionesEnCurso } from '@/lib/services/tercerizaciones'
+import AvisoTercerizaciones from '../trabajos/[id]/aviso-tercerizaciones'
 
 // Botón que aparece cuando todas las tareas están hechas.
 export default function FinalizarDesdeTareas({ trabajoId }: { trabajoId: string }) {
@@ -10,12 +12,31 @@ export default function FinalizarDesdeTareas({ trabajoId }: { trabajoId: string 
   const [preguntando, setPreguntando] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [avisandoTercerizaciones, setAvisandoTercerizaciones] = useState(false)
+  const [devolverTercerizaciones, setDevolverTercerizaciones] = useState(false)
+
+  async function empezarFinalizacion() {
+    setError(null)
+    setDevolverTercerizaciones(false)
+    setCargando(true)
+    try {
+      const resultado = await contarTercerizacionesEnCurso(trabajoId)
+      if (resultado.error !== undefined) setError(resultado.error)
+      else if (resultado.cantidad > 0) setAvisandoTercerizaciones(true)
+      else setPreguntando(true)
+    } catch (err) {
+      console.error(err)
+      setError('Ocurrió un error inesperado.')
+    } finally {
+      setCargando(false)
+    }
+  }
 
   async function finalizar(notificado: boolean) {
     setError(null)
     setCargando(true)
     try {
-      const resultado = await finalizarTrabajo(trabajoId, notificado)
+      const resultado = await finalizarTrabajo(trabajoId, notificado, devolverTercerizaciones)
       if (resultado.error) setError(resultado.error)
       else router.refresh()
     } catch (err) {
@@ -28,11 +49,21 @@ export default function FinalizarDesdeTareas({ trabajoId }: { trabajoId: string 
 
   return (
     <div className="mt-3">
-      {!preguntando ? (
+      {avisandoTercerizaciones ? (
+        <AvisoTercerizaciones
+          onConfirmar={() => {
+            setAvisandoTercerizaciones(false)
+            setDevolverTercerizaciones(true)
+            setPreguntando(true)
+          }}
+          onCancelar={() => setAvisandoTercerizaciones(false)}
+        />
+      ) : !preguntando ? (
         <button
           type="button"
-          onClick={() => setPreguntando(true)}
-          className="w-full rounded-xl bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700"
+          disabled={cargando}
+          onClick={empezarFinalizacion}
+          className="w-full rounded-xl bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700 disabled:opacity-50"
         >
           Pasar a finalizado
         </button>

@@ -36,6 +36,19 @@ export async function listarTercerizacionesDeTrabajo(trabajoId: string) {
   return { data }
 }
 
+// Cuántas tercerizaciones de un trabajo todavía no volvieron
+export async function contarTercerizacionesEnCurso(trabajoId: string) {
+  const supabase = await createClient()
+  const { count, error } = await supabase
+    .from('tercerizaciones')
+    .select('id', { count: 'exact', head: true })
+    .eq('trabajo_id', trabajoId)
+    .neq('estado', 'VUELTO')
+
+  if (error) return { error: error.message }
+  return { cantidad: count ?? 0 }
+}
+
 export async function crearTercerizacion(input: TercerizacionInput) {
   const parsed = tercerizacionSchema.safeParse(input)
   if (!parsed.success) {

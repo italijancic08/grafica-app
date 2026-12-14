@@ -7,6 +7,8 @@ import {
   finalizarTrabajo,
   notificarCliente,
 } from '@/lib/services/trabajos'
+import { contarTercerizacionesEnCurso } from '@/lib/services/tercerizaciones'
+import AvisoTercerizaciones from './aviso-tercerizaciones'
 import { TRANSICIONES_VALIDAS } from '@/lib/utils/estados-trabajo'
 import { ETIQUETAS_ESTADO_OPERATIVO, type EstadoOperativo } from '@/lib/types/trabajo'
 
@@ -29,6 +31,8 @@ export default function CambiarEstado({
   const [error, setError] = useState<string | null>(null)
   const [avisoComprobante, setAvisoComprobante] = useState<string | null>(null)
   const [preguntandoNotificacion, setPreguntandoNotificacion] = useState(false)
+  const [avisandoTercerizaciones, setAvisandoTercerizaciones] = useState(false)
+  const [devolverTercerizaciones, setDevolverTercerizaciones] = useState(false)
 
   const opciones = TRANSICIONES_VALIDAS[estadoActual]
   const pendienteNotificacion = estadoActual === 'PENDIENTE_NOTIFICACION'
@@ -60,12 +64,34 @@ export default function CambiarEstado({
     }
   }
 
+  async function empezarFinalizacion() {
+    setError(null)
+    setPreguntandoNotificacion(false)
+    setDevolverTercerizaciones(false)
+    setCargando(true)
+
+    try {
+      const resultado = await contarTercerizacionesEnCurso(trabajoId)
+
+      if (resultado.error !== undefined) setError(resultado.error)
+      else if (resultado.cantidad > 0) setAvisandoTercerizaciones(true)
+      else setPreguntandoNotificacion(true)
+    } catch (err) {
+      console.error(err)
+      setError('Ocurrió un error inesperado.')
+    } finally {
+      setCargando(false)
+    }
+  }
+
   function alApretarEstado(estado: EstadoOperativo) {
     if (estado === 'FINALIZADO') {
-      setError(null)
-      setPreguntandoNotificacion(true)
+      empezarFinalizacion()
       return
     }
+
+    setAvisandoTercerizaciones(false)
+    setPreguntandoNotificacion(false)
 
     ejecutar(() => cambiarEstadoTrabajo(trabajoId, estado))
   }
@@ -113,20 +139,33 @@ export default function CambiarEstado({
         </>
       )}
 
+      {avisandoTercerizaciones && (
+        <div className="mt-4">
+          <AvisoTercerizaciones
+            onConfirmar={() => {
+              setAvisandoTercerizaciones(false)
+              setDevolverTercerizaciones(true)
+              setPreguntandoNotificacion(true)
+            }}
+            onCancelar={() => setAvisandoTercerizaciones(false)}
+          />
+        </div>
+      )}
+
       {preguntandoNotificacion && (
         <div className="mt-4 rounded-xl border border-yellow-300 bg-yellow-50 p-4">
           <p className="mb-3 text-sm font-medium text-yellow-900">¿Notificaste al cliente?</p>
 
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => ejecutar(() => finalizarTrabajo(trabajoId, true))}
+              onClick={() => ejecutar(() => finalizarTrabajo(trabajoId, true, devolverTercerizaciones))}
               disabled={cargando}
               className="rounded-xl bg-navy-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-navy-700 disabled:opacity-50 transition-colors"
             >
               {cargando ? 'Guardando...' : 'Sí'}
             </button>
             <button
-              onClick={() => ejecutar(() => finalizarTrabajo(trabajoId, false))}
+              onClick={() => ejecutar(() => finalizarTrabajo(trabajoId, false, devolverTercerizaciones))}
               disabled={cargando}
               className="rounded-xl bg-yellow-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-yellow-800 disabled:opacity-50"
             >

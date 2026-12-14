@@ -365,7 +365,12 @@ const ESTADOS_FINALIZABLES: EstadoOperativo[] = [
 // Botón "Finalizado" de la ficha. notificado = respuesta a "¿Notificaste al cliente?"
 //   SÍ -> queda FINALIZADO con la fecha de notificación
 //   NO -> queda PENDIENTE_NOTIFICACION (sigue visible en Trabajos)
-export async function finalizarTrabajo(trabajoId: string, notificado: boolean) {
+// devolverTercerizaciones = se confirmó el aviso de tercerizaciones en curso
+export async function finalizarTrabajo(
+  trabajoId: string,
+  notificado: boolean,
+  devolverTercerizaciones = false
+) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -383,6 +388,39 @@ export async function finalizarTrabajo(trabajoId: string, notificado: boolean) {
 
   const hoy = fechaHoyArgentina()
   const nuevoEstado: EstadoOperativo = notificado ? 'FINALIZADO' : 'PENDIENTE_NOTIFICACION'
+
+  const { data: enCurso, error: errorTercerizaciones } = await supabase
+    .from('tercerizaciones')
+    .select('id')
+    .eq('trabajo_id', trabajoId)
+    .neq('estado', 'VUELTO')
+
+  if (errorTercerizaciones) return { error: errorTercerizaciones.message }
+
+  if (enCurso.length > 0) {
+    if (!devolverTercerizaciones) {
+      return { error: 'Hay tercerizaciones en curso. Tocá "Cancelar" y volvé a finalizar.' }
+    }
+
+    const { error: errorVuelta } = await supabase
+      .from('tercerizaciones')
+      .update({ estado: 'VUELTO', fecha_real_vuelta: hoy })
+      .in('id', enCurso.map((t) => t.id))
+
+    if (errorVuelta) return { error: errorVuelta.message }
+
+    await supabase.from('auditoria').insert(
+      enCurso.map((t) => ({
+        usuario_id: user?.id,
+        accion: 'marcar_vuelta',
+        entidad: 'tercerizacion',
+        entidad_id: t.id,
+        detalle: { trabajo_id: trabajoId, al_finalizar: true },
+      }))
+    )
+
+    revalidatePath('/tercerizados')
+  }
 
   const { error } = await supabase
     .from('trabajos')
