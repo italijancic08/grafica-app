@@ -9,12 +9,13 @@ import {
   solicitarFichajeFueraDeHorario,
 } from '@/lib/services/fichaje'
 import { cerrarSesion } from '@/lib/services/auth'
+import { formatearDuracion } from '@/lib/utils/duracion'
 import DialogoControlCaja from './fichaje/dialogo-control-caja'
 
 type Estado = {
   usuario: { nombre: string }
   avisoCorte: { id: string; salida: string } | null
-  solicitud: { estado: 'PENDIENTE' | 'APROBADA'; motivo: string } | null
+  solicitud: { estado: 'PENDIENTE' | 'APROBADA'; motivo: string; minutos: number | null } | null
   turnoActual: { etiqueta: string; fin: string } | null
   cajaBloqueada: boolean
 }
@@ -146,8 +147,8 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
           <div className="mt-5">
             {estado.solicitud?.estado === 'APROBADA' && !estado.turnoActual && (
               <p className="mb-3 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
-                Un administrador autorizó tu fichaje fuera de horario. Quedará sujeto a auditoría y no se corta
-                automáticamente.
+                Un administrador autorizó {formatearDuracion(estado.solicitud.minutos ?? 0)} de tiempo extra. Corre desde
+                que marcás la entrada, se corta solo al cumplirse y queda sujeto a auditoría.
               </p>
             )}
             <button
@@ -218,7 +219,7 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
         ) : (
           <div className="mt-5">
             <p className="text-sm text-slate-700">
-              Estás fuera del horario de fichaje (9 a 12 y 17 a 20, de lunes a viernes). Para usar el sistema
+              Estás fuera del horario de fichaje (9 a 12 y 17 a 20). Para usar el sistema
               hace falta que un administrador lo autorice.
             </p>
             <button

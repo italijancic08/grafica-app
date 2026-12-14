@@ -28,10 +28,13 @@ export async function listarControlesCajaPendientes() {
   return { data: data ?? [] }
 }
 
-export async function resolverFichajeFueraDeHorario(id: string, aprobar: boolean): Promise<{ error?: string; success?: boolean }> {
+export async function resolverFichajeFueraDeHorario(id: string, aprobar: boolean, minutos?: number): Promise<{ error?: string; success?: boolean }> {
   const sinPermiso = await errorSiNoEsAdministrador('Solo un administrador puede autorizar fichajes.')
   if (sinPermiso) return sinPermiso
   if (!UUID.test(id)) return { error: 'Datos inválidos.' }
+  if (aprobar && (!Number.isInteger(minutos) || minutos! < 1 || minutos! > 720)) {
+    return { error: 'Elegí cuánto tiempo extra habilitás.' }
+  }
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -41,6 +44,7 @@ export async function resolverFichajeFueraDeHorario(id: string, aprobar: boolean
     .from('solicitudes_fichaje_extra')
     .update({
       estado: aprobar ? 'APROBADA' : 'RECHAZADA',
+      minutos_autorizados: aprobar ? minutos : null,
       resuelto_por: user.id,
       resuelto_en: new Date().toISOString(),
     })
@@ -56,7 +60,7 @@ export async function resolverFichajeFueraDeHorario(id: string, aprobar: boolean
     accion: aprobar ? 'autorizar_fichaje_fuera_horario' : 'rechazar_fichaje_fuera_horario',
     entidad: 'fichaje',
     entidad_id: id,
-    detalle: { empleado: solicitud.usuario_nombre, motivo: solicitud.motivo },
+    detalle: { empleado: solicitud.usuario_nombre, motivo: solicitud.motivo, minutos: aprobar ? minutos : undefined },
   })
 
   revalidatePath('/autorizaciones')

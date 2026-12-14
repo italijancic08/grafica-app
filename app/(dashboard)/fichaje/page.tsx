@@ -3,6 +3,7 @@ import { listarFichajesSemana } from '@/lib/services/fichaje'
 import {
   formatearFechaHoraArgentina,
 } from '@/lib/utils/semana-fichaje'
+import { formatearDuracion, minutosEntre } from '@/lib/utils/duracion'
 
 export default async function FichajePage() {
   const resultado =
@@ -75,8 +76,8 @@ export default async function FichajePage() {
                   </td>
 
                   <td className="px-4 py-3">
-                    {fichaje.horas_trabajadas != null
-                      ? `${fichaje.horas_trabajadas} h`
+                    {fichaje.salida
+                      ? formatearDuracion(minutosEntre(fichaje.entrada, fichaje.salida))
                       : '-'}
                   </td>
                 </tr>
@@ -99,11 +100,8 @@ export default async function FichajePage() {
       </div>
 
       <div className="mt-4 rounded-xl bg-slate-100 p-4 text-sm text-slate-600">
-        <strong>Ciclo laboral:</strong>{' '}
-        lunes a sábado a las 12:00.
-        <br />
-        El sábado por la mañana puede utilizarse
-        para finalizar jornadas iniciadas el viernes.
+        <strong>Horarios:</strong> 9 a 12 y 17 a 20. El fichaje se
+        corta solo a las 12:00 y a las 20:00.
       </div>
     </div>
   )

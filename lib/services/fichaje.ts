@@ -10,6 +10,7 @@ import {
   obtenerSemanaActual,
   formatearFechaHoraArgentina,
 } from '@/lib/utils/semana-fichaje'
+import { avisarAutorizacion } from '@/lib/services/aviso-autorizacion'
 
 export async function obtenerUsuarioActual() {
   const supabase = await createClient()
@@ -54,16 +55,15 @@ export async function obtenerFichajeAbierto() {
 
 const VIGENCIA_AUTORIZACION_MS = 12 * 60 * 60 * 1000
 
-// Cierra los fichajes que ya pasaron su hora de corte (12:00 o 20:00).
-// Los fichajes fuera de horario autorizados por un administrador no se cortan.
-// No hay un proceso en segundo plano: se ejecuta cada vez que alguien entra.
+// Cierra los fichajes que ya pasaron su hora de corte: 12:00 o 20:00 los normales,
+// y al agotarse el tiempo autorizado los extra. La salida queda con la hora exacta
+// del corte, aunque esto se ejecute más tarde (cada vez que alguien entra).
 export async function cerrarFichajesVencidos(usuarioId?: string) {
   const admin = createAdminClient()
   let consulta = admin
     .from('fichajes')
-    .select('id, entrada')
+    .select('id, entrada, fuera_de_horario, corte_programado')
     .is('salida', null)
-    .eq('fuera_de_horario', false)
   if (usuarioId) consulta = consulta.eq('usuario_id', usuarioId)
 
   const { data: abiertos } = await consulta
@@ -72,7 +72,9 @@ export async function cerrarFichajesVencidos(usuarioId?: string) {
   // Los vencidos se cierran todos a la vez (antes, uno por uno).
   await Promise.all(
     (abiertos ?? []).map((f) => {
-      const corte = corteDeFichaje(new Date(f.entrada))
+      const corte = f.fuera_de_horario
+        ? f.corte_programado && new Date(f.corte_programado)
+        : corteDeFichaje(new Date(f.entrada))
       if (!corte || corte > ahora) return null
       return admin
         .from('fichajes')
@@ -99,13 +101,13 @@ export async function obtenerEstadoFichaje() {
 
   const [{ data: abierto }, { data: aviso }, { data: solicitud }, { count: pendientesCaja }] =
     await Promise.all([
-      supabase.from('fichajes').select('id, entrada, fuera_de_horario')
+      supabase.from('fichajes').select('id, entrada, fuera_de_horario, corte_programado')
         .eq('usuario_id', usuario.id).is('salida', null)
         .order('entrada', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('fichajes').select('id, salida')
         .eq('usuario_id', usuario.id).eq('aviso_corte_pendiente', true)
         .order('salida', { ascending: false }).limit(1).maybeSingle(),
-      supabase.from('solicitudes_fichaje_extra').select('id, estado, motivo, resuelto_en')
+      supabase.from('solicitudes_fichaje_extra').select('id, estado, motivo, resuelto_en, minutos_autorizados')
         .eq('usuario_id', usuario.id).in('estado', ['PENDIENTE', 'APROBADA'])
         .order('creado_en', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('controles_caja').select('id', { count: 'exact', head: true }).eq('estado', 'PENDIENTE'),
@@ -116,13 +118,26 @@ export async function obtenerEstadoFichaje() {
     solicitud &&
     (solicitud.estado === 'PENDIENTE' ||
       (solicitud.resuelto_en && Date.now() - new Date(solicitud.resuelto_en).getTime() < VIGENCIA_AUTORIZACION_MS))
-      ? { estado: solicitud.estado as 'PENDIENTE' | 'APROBADA', motivo: solicitud.motivo as string }
+      ? {
+          estado: solicitud.estado as 'PENDIENTE' | 'APROBADA',
+          motivo: solicitud.motivo as string,
+          minutos: solicitud.minutos_autorizados as number | null,
+        }
       : null
 
   const habilitado = turnoHabilitado()
   return {
     usuario: { id: usuario.id, nombre: usuario.nombre as string, rol: usuario.rol as string },
-    abierto: abierto ? { id: abierto.id as string, entrada: abierto.entrada as string, fueraDeHorario: abierto.fuera_de_horario as boolean } : null,
+    abierto: abierto
+      ? {
+          id: abierto.id as string,
+          entrada: abierto.entrada as string,
+          fueraDeHorario: abierto.fuera_de_horario as boolean,
+          corte: abierto.fuera_de_horario
+            ? (abierto.corte_programado as string | null)
+            : corteDeFichaje(new Date(abierto.entrada)).toISOString(),
+        }
+      : null,
     avisoCorte: aviso ? { id: aviso.id as string, salida: aviso.salida as string } : null,
     solicitud: solicitudVigente,
     turnoActual: habilitado ? { etiqueta: habilitado.turno.etiqueta as string, fin: habilitado.fin.toISOString() } : null,
@@ -145,6 +160,12 @@ async function registrarControlCaja(
     coincide,
     estado: coincide ? 'OK' : 'PENDIENTE',
   })
+  if (!error && !coincide) {
+    await avisarAutorizacion(
+      `caja inhabilitada (${usuario.nombre})`,
+      `${usuario.nombre} indicó que la caja no coincide al fichar la ${momento === 'ENTRADA' ? 'entrada' : 'salida'}.`
+    )
+  }
   return error
 }
 
@@ -171,10 +192,12 @@ export async function ficharEntrada(opciones: { cajaCoincide: boolean }) {
   let fueraDeHorario = false
   let motivo: string | null = null
   let solicitudId: string | null = null
+  let minutosExtra = 0
+  const entrada = new Date()
 
-  if (!turnoHabilitado()) {
+  if (!turnoHabilitado(entrada)) {
     const { data: solicitud } = await supabase
-      .from('solicitudes_fichaje_extra').select('id, motivo, resuelto_en')
+      .from('solicitudes_fichaje_extra').select('id, motivo, resuelto_en, minutos_autorizados')
       .eq('usuario_id', usuario.id).eq('estado', 'APROBADA')
       .order('creado_en', { ascending: false }).limit(1).maybeSingle()
 
@@ -185,6 +208,10 @@ export async function ficharEntrada(opciones: { cajaCoincide: boolean }) {
     if (!solicitud || !vigente) {
       return { error: 'Estás fuera del horario de fichaje. Pedí autorización a un administrador.' }
     }
+    if (!solicitud.minutos_autorizados) {
+      return { error: 'La autorización no tiene un tiempo asignado. Pedila de nuevo.' }
+    }
+    minutosExtra = solicitud.minutos_autorizados
     fueraDeHorario = true
     motivo = solicitud.motivo
     solicitudId = solicitud.id
@@ -194,7 +221,11 @@ export async function ficharEntrada(opciones: { cajaCoincide: boolean }) {
     .from('fichajes')
     .insert({
       usuario_id: usuario.id,
-      entrada: new Date().toISOString(),
+      entrada: entrada.toISOString(),
+      // El tiempo extra empieza a correr cuando se marca la entrada
+      corte_programado: fueraDeHorario
+        ? new Date(entrada.getTime() + minutosExtra * 60 * 1000).toISOString()
+        : null,
       fuera_de_horario: fueraDeHorario,
       motivo_fuera_horario: motivo,
     })
@@ -275,7 +306,7 @@ export async function ficharSalida(opciones: { cajaCoincide: boolean }) {
   if (errorControl) console.error('[Fichaje] control de caja (salida)', errorControl.message)
 
   revalidatePath('/fichaje')
-  revalidatePath('/paga')
+  revalidatePath('/liquidaciones')
   revalidatePath('/autorizaciones')
   revalidatePath('/')
 
@@ -307,12 +338,17 @@ export async function solicitarFichajeFueraDeHorario(motivo: string): Promise<{ 
     return { error: 'No se pudo enviar el pedido.' }
   }
 
+  await avisarAutorizacion(
+    `tiempo extra (${usuario.nombre})`,
+    `${usuario.nombre} pide fichar fuera de horario.\nMotivo: ${limpio}`
+  )
+
   revalidatePath('/autorizaciones')
   return { success: true }
 }
 
 // Después de un corte automático: el empleado ficha su salida (con el control de caja).
-// La hora de salida sigue siendo la del corte (12:00 o 20:00).
+// La hora de salida sigue siendo la del corte.
 export async function ficharSalidaTrasCorte(opciones: {
   cajaCoincide: boolean
 }): Promise<{ error?: string; success?: boolean; cajaPendiente?: boolean }> {
@@ -372,6 +408,7 @@ export async function listarFichajesSemana(
     return { error: 'No autenticado' }
   }
 
+  await cerrarFichajesVencidos()
   const supabase = await createClient()
   const semana = obtenerSemanaActual()
 

@@ -58,7 +58,7 @@ export default function FormularioValorHora({
 
       <p className="mt-1 text-sm text-slate-500">
         Este valor se utiliza automáticamente para
-        calcular las liquidaciones semanales.
+        calcular las liquidaciones.
       </p>
 
       <div className="mt-4 flex max-w-md items-end gap-3">

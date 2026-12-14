@@ -1,5 +1,7 @@
 'use server'
 
+import { avisarAutorizacion } from '@/lib/services/aviso-autorizacion'
+import { formatearMoneda } from '@/lib/utils/formato'
 import { createClient } from '@/lib/supabase/server'
 import {
   movimientoCajaSchema,
@@ -132,6 +134,11 @@ export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput)
       console.error('[Caja] solicitud de retiro', errorSolicitud.message)
       return { error: 'No se pudo enviar el pedido de retiro.' }
     }
+
+    await avisarAutorizacion(
+      `retiro de dinero (${perfil?.nombre ?? 'Usuario'})`,
+      `${perfil?.nombre ?? 'Usuario'} pide retirar ${formatearMoneda(parsed.data.monto)}.\nConcepto: ${parsed.data.concepto}`
+    )
 
     revalidatePath('/caja')
     revalidatePath('/autorizaciones')

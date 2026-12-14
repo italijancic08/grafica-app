@@ -1,14 +1,5 @@
 const ZONA_HORARIA = 'America/Argentina/Buenos_Aires'
 
-/*
- * El ciclo laboral comienza el lunes y normalmente termina
- * el viernes.
- *
- * Cuando existe trabajo el sábado por la mañana, el ciclo
- * puede continuar hasta las 12:00 del sábado.
- */
-export const HORA_LIMITE_SABADO = 12
-
 function partesArgentina(fecha: Date) {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: ZONA_HORARIA,
@@ -114,83 +105,16 @@ export function obtenerSemanaActual() {
     diasDesdeLunes
   )
 
-  const sabado = sumarDias(
-    lunes.year,
-    lunes.month,
-    lunes.day,
-    5
-  )
+  const domingo = sumarDias(lunes.year, lunes.month, lunes.day, 6)
+  const texto = (f: { year: number; month: number; day: number }) =>
+    `${f.year}-${String(f.month).padStart(2, '0')}-${String(f.day).padStart(2, '0')}`
 
   return {
-    inicio: `${lunes.year}-${String(lunes.month).padStart(2, '0')}-${String(lunes.day).padStart(2, '0')}`,
-
-    fin: `${sabado.year}-${String(sabado.month).padStart(2, '0')}-${String(sabado.day).padStart(2, '0')}`,
-
-    inicioDate: fechaArgentinaComoUTC(
-      lunes.year,
-      lunes.month,
-      lunes.day,
-      0,
-      0,
-      0
-    ),
-
-    finDate: fechaArgentinaComoUTC(
-      sabado.year,
-      sabado.month,
-      sabado.day,
-      HORA_LIMITE_SABADO,
-      0,
-      0
-    ),
+    inicio: texto(lunes),
+    fin: texto(domingo),
+    inicioDate: fechaArgentinaComoUTC(lunes.year, lunes.month, lunes.day),
+    finDate: fechaArgentinaComoUTC(domingo.year, domingo.month, domingo.day, 23, 59, 59),
   }
-}
-
-export function obtenerSemanaAnterior() {
-  const actual = obtenerSemanaActual()
-
-  const fechaInicio = new Date(actual.inicioDate)
-  fechaInicio.setUTCDate(fechaInicio.getUTCDate() - 7)
-
-  const fechaFin = new Date(actual.finDate)
-  fechaFin.setUTCDate(fechaFin.getUTCDate() - 7)
-
-  const inicioPartes = {
-    year: fechaInicio.getUTCFullYear(),
-    month: fechaInicio.getUTCMonth() + 1,
-    day: fechaInicio.getUTCDate(),
-  }
-
-  const finPartes = {
-    year: fechaFin.getUTCFullYear(),
-    month: fechaFin.getUTCMonth() + 1,
-    day: fechaFin.getUTCDate(),
-  }
-
-  return {
-    inicio: `${inicioPartes.year}-${String(inicioPartes.month).padStart(2, '0')}-${String(inicioPartes.day).padStart(2, '0')}`,
-
-    fin: `${finPartes.year}-${String(finPartes.month).padStart(2, '0')}-${String(finPartes.day).padStart(2, '0')}`,
-
-    inicioDate: fechaInicio,
-
-    finDate: fechaFin,
-  }
-}
-
-export function fechaEsSabadoPorLaManana(fecha: Date) {
-  const partes = partesArgentina(fecha)
-
-  // Cambiado de "fecha" a "fechaDia" para evitar
-  // duplicar el parámetro de la función.
-  const fechaDia = new Date(
-    Date.UTC(partes.year, partes.month - 1, partes.day)
-  )
-
-  return (
-    fechaDia.getUTCDay() === 6 &&
-    partes.hour < HORA_LIMITE_SABADO
-  )
 }
 
 export function formatearFechaHoraArgentina(
@@ -200,8 +124,12 @@ export function formatearFechaHoraArgentina(
 
   return new Intl.DateTimeFormat('es-AR', {
     timeZone: ZONA_HORARIA,
-    dateStyle: 'short',
-    timeStyle: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
   }).format(new Date(fecha))
 }
 

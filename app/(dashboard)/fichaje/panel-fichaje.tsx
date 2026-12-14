@@ -6,6 +6,7 @@ import {
   ficharSalida,
   obtenerFichajeAbierto,
 } from '@/lib/services/fichaje'
+import { formatearFechaHoraArgentina } from '@/lib/utils/semana-fichaje'
 import DialogoControlCaja from './dialogo-control-caja'
 
 export default function PanelFichaje() {
@@ -121,9 +122,7 @@ export default function PanelFichaje() {
 
               <p className="mt-1 text-sm text-slate-500">
                 Entrada registrada:{' '}
-                {new Date(
-                  abierto.entrada
-                ).toLocaleString('es-AR')}
+                {formatearFechaHoraArgentina(abierto.entrada)}
               </p>
             </>
           ) : (

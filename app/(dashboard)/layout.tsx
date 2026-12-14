@@ -7,6 +7,7 @@ import AlertaTercerizaciones from './alerta-tercerizaciones'
 import GuardiaInactividad from './guardia-inactividad'
 import MensajesPendientes from './mensajes-pendientes'
 import PantallaFichaje from './pantalla-fichaje'
+import CorteAutomatico from './corte-automatico'
 import { listarMensajesPendientes } from '@/lib/services/mensajes'
 import { contarSolicitudesPendientes } from '@/lib/services/solicitudes-retiro'
 import { obtenerEstadoFichaje } from '@/lib/services/fichaje'
@@ -62,6 +63,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   // Los empleados necesitan fichar la entrada para usar el sistema (los
   // administradores no). Es lo único que bloquea la pantalla.
+  let horaDeCorte: string | null = null
   if (perfil && !esAdmin) {
     const estadoFichaje = await obtenerEstadoFichaje()
     if (estadoFichaje && !('error' in estadoFichaje) && !estadoFichaje.abierto) {
@@ -72,6 +74,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </>
       )
     }
+    if (estadoFichaje && !('error' in estadoFichaje)) {
+      horaDeCorte = estadoFichaje.abierto?.corte ?? null
+    }
   }
 
   // El contador de notificaciones del menú llega como promesa: el menú y la
@@ -81,6 +86,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="flex min-h-screen bg-[#f4f6fb]">
       <GuardiaInactividad />
+      {horaDeCorte && <CorteAutomatico hasta={horaDeCorte} />}
       <Suspense fallback={null}>
         <MensajesPendientesCarga />
       </Suspense>

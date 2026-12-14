@@ -1,5 +1,5 @@
 // Horarios de fichaje (hora de Argentina, UTC-3 sin horario de verano).
-// Mañana 9 a 12 y tarde 17 a 20, de lunes a viernes.
+// Mañana 9 a 12 y tarde 17 a 20, todos los días (incluidos sábado y domingo).
 const OFFSET_ARG_MS = 3 * 60 * 60 * 1000
 const MIN = 60 * 1000
 
@@ -30,7 +30,6 @@ function esDiaHabil(diaUtc: number) {
 /** Turno en el que se puede fichar ahora (con la tolerancia), o null si es fuera de horario. */
 export function turnoHabilitado(ahora: Date = new Date()): { turno: Turno; inicio: Date; fin: Date } | null {
   const dia = inicioDelDiaArg(ahora)
-  if (!esDiaHabil(dia)) return null
   for (const turno of TURNOS_FICHAJE) {
     const inicio = instante(dia, turno.inicioHs)
     const desde = new Date(inicio.getTime() - TOLERANCIA_MIN * MIN)
@@ -41,16 +40,16 @@ export function turnoHabilitado(ahora: Date = new Date()): { turno: Turno; inici
 }
 
 /**
- * Hora a la que se corta automáticamente un fichaje abierto: el próximo fin de
- * turno (12:00 o 20:00) del mismo día. Null si la entrada fue después de las 20.
+ * Hora a la que se corta automáticamente un fichaje normal: el próximo fin de
+ * turno (12:00 o 20:00), cualquier día. Si entró después de las 20, a las 12 del día siguiente.
  */
-export function corteDeFichaje(entrada: Date): Date | null {
+export function corteDeFichaje(entrada: Date): Date {
   const dia = inicioDelDiaArg(entrada)
   for (const turno of TURNOS_FICHAJE) {
     const fin = instante(dia, turno.finHs)
     if (entrada < fin) return fin
   }
-  return null
+  return instante(dia + 24 * 3600000, TURNOS_FICHAJE[0].finHs)
 }
 
 /** Inicio del turno `id` en el día argentino de `ahora` (para el control de ingreso). */
@@ -59,6 +58,7 @@ export function inicioDeTurno(id: Turno['id'], ahora: Date = new Date()): Date {
   return instante(inicioDelDiaArg(ahora), turno.inicioHs)
 }
 
+/** Lunes a viernes: solo lo usa el aviso por mail de "nadie fichó" (el finde no se trabaja). */
 export function esDiaHabilArg(ahora: Date = new Date()): boolean {
   return esDiaHabil(inicioDelDiaArg(ahora))
 }

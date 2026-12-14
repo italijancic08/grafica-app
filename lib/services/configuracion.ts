@@ -168,7 +168,7 @@ export async function actualizarValorHora(
   })
 
   revalidatePath('/configuracion')
-  revalidatePath('/paga')
+  revalidatePath('/liquidaciones')
 
   return {
     success: true,

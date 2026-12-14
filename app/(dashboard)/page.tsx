@@ -72,7 +72,7 @@ const MODULOS: Modulo[] = [
 const MODULOS_ADMINISTRADOR: Modulo[] = [
   { nombre: 'Autorizaciones', href: '/autorizaciones', icono: ShieldCheck },
   { nombre: 'Usuarios', href: '/usuarios', icono: UserCog },
-  { nombre: 'Paga', href: '/paga', icono: WalletCards },
+  { nombre: 'Liquidaciones', href: '/liquidaciones', icono: WalletCards },
   { nombre: 'Reportes', href: '/reportes', icono: BarChart3 },
   { nombre: 'Auditoría', href: '/auditoria', icono: History },
   { nombre: 'Configuración', href: '/configuracion', icono: Settings },
