@@ -11,6 +11,8 @@ import {
   formatearFechaHoraArgentina,
 } from '@/lib/utils/semana-fichaje'
 import { avisarAutorizacion } from '@/lib/services/aviso-autorizacion'
+import { obtenerEfectivoEnCaja } from '@/lib/services/control-caja'
+import { formatearMoneda } from '@/lib/utils/formato'
 
 export async function obtenerUsuarioActual() {
   const supabase = await createClient()
@@ -145,34 +147,98 @@ export async function obtenerEstadoFichaje() {
   }
 }
 
+type MontoControl = { sistema: number | null; real: number }
+
+export type ResumenControlCaja = { sistema: number | null; real: number; diferencia: number | null }
+
+function aResumen(monto: MontoControl | null): ResumenControlCaja | null {
+  if (!monto) return null
+  return {
+    sistema: monto.sistema,
+    real: monto.real,
+    diferencia: monto.sistema === null ? null : Math.round((monto.real - monto.sistema) * 100) / 100,
+  }
+}
+
+// Valida la respuesta del control de caja. Si la caja no coincide hace falta el
+// monto real que hay en el cajón; el monto del sistema lo calcula el servidor
+// (no se confía en el que mande el navegador).
+async function prepararControlCaja(
+  coincide: boolean,
+  montoReal: unknown
+): Promise<{ error: string } | { monto: MontoControl | null }> {
+  if (coincide) return { monto: null }
+
+  if (typeof montoReal !== 'number' || !Number.isFinite(montoReal) || montoReal < 0 || montoReal > 1_000_000_000) {
+    return { error: 'Como la caja no coincide, ingresá el monto real que hay en la caja.' }
+  }
+
+  const real = Math.round(montoReal * 100) / 100
+  const efectivo = await obtenerEfectivoEnCaja()
+  const sistema = 'error' in efectivo ? null : Math.round(efectivo.monto * 100) / 100
+
+  if (sistema !== null && sistema === real) {
+    return { error: 'El monto ingresado es igual al del sistema. Si el dinero coincide, elegí "Sí, coincide".' }
+  }
+
+  return { monto: { sistema, real } }
+}
+
 async function registrarControlCaja(
   usuario: { id: string; nombre: string },
   fichajeId: string,
   momento: 'ENTRADA' | 'SALIDA',
-  coincide: boolean
+  coincide: boolean,
+  monto: MontoControl | null
 ) {
   const supabase = await createClient()
-  const { error } = await supabase.from('controles_caja').insert({
+  const base = {
     usuario_id: usuario.id,
     usuario_nombre: usuario.nombre,
     fichaje_id: fichajeId,
     momento,
     coincide,
     estado: coincide ? 'OK' : 'PENDIENTE',
-  })
-  if (!error && !coincide) {
-    await avisarAutorizacion(
-      `caja inhabilitada (${usuario.nombre})`,
-      `${usuario.nombre} indicó que la caja no coincide al fichar la ${momento === 'ENTRADA' ? 'entrada' : 'salida'}.`
-    )
+  }
+
+  let { data, error } = await supabase
+    .from('controles_caja')
+    .insert({ ...base, monto_sistema: monto?.sistema ?? null, monto_real: monto?.real ?? null })
+    .select('id')
+    .single()
+
+  // Si la migración 0057 todavía no se aplicó (faltan las columnas de monto),
+  // se registra igual el control para no frenar el fichaje.
+  if (error && monto) {
+    console.error('[Fichaje] control de caja con monto', error.message)
+    ;({ data, error } = await supabase.from('controles_caja').insert(base).select('id').single())
+  }
+
+  if (!error && !coincide && data) {
+    const momentoTexto = momento === 'ENTRADA' ? 'entrada' : 'salida'
+    let detalle = `${usuario.nombre} indicó que la caja no coincide al fichar la ${momentoTexto}.`
+    if (monto) {
+      detalle += `\nMonto según el sistema: ${monto.sistema === null ? 'no disponible' : formatearMoneda(monto.sistema)}`
+      detalle += `\nMonto real contado: ${formatearMoneda(monto.real)}`
+      if (monto.sistema !== null) {
+        const dif = Math.round((monto.real - monto.sistema) * 100) / 100
+        detalle += `\n${dif < 0 ? 'Falta' : 'Sobra'}: ${formatearMoneda(Math.abs(dif))}`
+      }
+    }
+    await avisarAutorizacion(`caja inhabilitada (${usuario.nombre})`, detalle, {
+      tipo: 'caja',
+      entidadId: data.id as string,
+    })
   }
   return error
 }
 
-export async function ficharEntrada(opciones: { cajaCoincide: boolean }) {
+export async function ficharEntrada(opciones: { cajaCoincide: boolean; montoReal?: number }) {
   if (typeof opciones?.cajaCoincide !== 'boolean') {
     return { error: 'Confirmá el control de caja para fichar.' }
   }
+  const control = await prepararControlCaja(opciones.cajaCoincide, opciones.montoReal)
+  if ('error' in control) return { error: control.error }
 
   const usuario = await obtenerUsuarioActual()
   if (!usuario) return { error: 'No autenticado' }
@@ -248,7 +314,7 @@ export async function ficharEntrada(opciones: { cajaCoincide: boolean }) {
     .eq('usuario_id', usuario.id)
     .eq('aviso_corte_pendiente', true)
 
-  const errorControl = await registrarControlCaja(usuario, data.id, 'ENTRADA', opciones.cajaCoincide)
+  const errorControl = await registrarControlCaja(usuario, data.id, 'ENTRADA', opciones.cajaCoincide, control.monto)
   if (errorControl) {
     await createAdminClient().from('fichajes').delete().eq('id', data.id)
     console.error('[Fichaje] control de caja', errorControl.message)
@@ -264,13 +330,16 @@ export async function ficharEntrada(opciones: { cajaCoincide: boolean }) {
     data,
     sujetoAAuditoria: fueraDeHorario,
     cajaPendiente: !opciones.cajaCoincide,
+    controlCaja: aResumen(control.monto),
   }
 }
 
-export async function ficharSalida(opciones: { cajaCoincide: boolean }) {
+export async function ficharSalida(opciones: { cajaCoincide: boolean; montoReal?: number }) {
   if (typeof opciones?.cajaCoincide !== 'boolean') {
     return { error: 'Confirmá el control de caja para fichar.' }
   }
+  const control = await prepararControlCaja(opciones.cajaCoincide, opciones.montoReal)
+  if ('error' in control) return { error: control.error }
 
   const usuario = await obtenerUsuarioActual()
   if (!usuario) return { error: 'No autenticado' }
@@ -302,7 +371,7 @@ export async function ficharSalida(opciones: { cajaCoincide: boolean }) {
 
   if (error) return { error: error.message }
 
-  const errorControl = await registrarControlCaja(usuario, fichaje.id, 'SALIDA', opciones.cajaCoincide)
+  const errorControl = await registrarControlCaja(usuario, fichaje.id, 'SALIDA', opciones.cajaCoincide, control.monto)
   if (errorControl) console.error('[Fichaje] control de caja (salida)', errorControl.message)
 
   revalidatePath('/fichaje')
@@ -310,7 +379,12 @@ export async function ficharSalida(opciones: { cajaCoincide: boolean }) {
   revalidatePath('/autorizaciones')
   revalidatePath('/')
 
-  return { success: true, data, cajaPendiente: !opciones.cajaCoincide }
+  return {
+    success: true,
+    data,
+    cajaPendiente: !opciones.cajaCoincide,
+    controlCaja: aResumen(control.monto),
+  }
 }
 
 // Pedido para fichar fuera de horario (después de las 12 o de las 20, o fuera de lunes a viernes)
@@ -328,11 +402,15 @@ export async function solicitarFichajeFueraDeHorario(motivo: string): Promise<{ 
     .eq('usuario_id', usuario.id).eq('estado', 'PENDIENTE').maybeSingle()
   if (existente) return { error: 'Ya tenés un pedido esperando autorización.' }
 
-  const { error } = await supabase.from('solicitudes_fichaje_extra').insert({
-    usuario_id: usuario.id,
-    usuario_nombre: usuario.nombre,
-    motivo: limpio,
-  })
+  const { data: nueva, error } = await supabase
+    .from('solicitudes_fichaje_extra')
+    .insert({
+      usuario_id: usuario.id,
+      usuario_nombre: usuario.nombre,
+      motivo: limpio,
+    })
+    .select('id')
+    .single()
   if (error) {
     console.error('[Fichaje] solicitud fuera de horario', error.message)
     return { error: 'No se pudo enviar el pedido.' }
@@ -340,7 +418,8 @@ export async function solicitarFichajeFueraDeHorario(motivo: string): Promise<{ 
 
   await avisarAutorizacion(
     `tiempo extra (${usuario.nombre})`,
-    `${usuario.nombre} pide fichar fuera de horario.\nMotivo: ${limpio}`
+    `${usuario.nombre} pide fichar fuera de horario.\nMotivo: ${limpio}`,
+    nueva ? { tipo: 'fichaje', entidadId: nueva.id as string } : undefined
   )
 
   revalidatePath('/autorizaciones')
@@ -351,10 +430,13 @@ export async function solicitarFichajeFueraDeHorario(motivo: string): Promise<{ 
 // La hora de salida sigue siendo la del corte.
 export async function ficharSalidaTrasCorte(opciones: {
   cajaCoincide: boolean
-}): Promise<{ error?: string; success?: boolean; cajaPendiente?: boolean }> {
+  montoReal?: number
+}): Promise<{ error?: string; success?: boolean; cajaPendiente?: boolean; controlCaja?: ResumenControlCaja | null }> {
   if (typeof opciones?.cajaCoincide !== 'boolean') {
     return { error: 'Confirmá el control de caja para fichar.' }
   }
+  const control = await prepararControlCaja(opciones.cajaCoincide, opciones.montoReal)
+  if ('error' in control) return { error: control.error }
 
   const usuario = await obtenerUsuarioActual()
   if (!usuario) return { error: 'No autenticado' }
@@ -371,7 +453,7 @@ export async function ficharSalidaTrasCorte(opciones: {
 
   if (!fichaje) return { error: 'No hay un corte automático pendiente.' }
 
-  const errorControl = await registrarControlCaja(usuario, fichaje.id, 'SALIDA', opciones.cajaCoincide)
+  const errorControl = await registrarControlCaja(usuario, fichaje.id, 'SALIDA', opciones.cajaCoincide, control.monto)
   if (errorControl) {
     console.error('[Fichaje] control de caja (salida tras corte)', errorControl.message)
     return { error: 'No se pudo registrar el control de caja. Probá de nuevo.' }
@@ -384,7 +466,7 @@ export async function ficharSalidaTrasCorte(opciones: {
 
   revalidatePath('/fichaje')
   revalidatePath('/autorizaciones')
-  return { success: true, cajaPendiente: !opciones.cajaCoincide }
+  return { success: true, cajaPendiente: !opciones.cajaCoincide, controlCaja: aResumen(control.monto) }
 }
 
 // Marca como visto el aviso de "tu fichaje se cortó automáticamente"

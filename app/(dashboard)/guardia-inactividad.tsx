@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-const LIMITE_MS = 60 * 60 * 1000 // 60 minutos sin actividad
+const LIMITE_MS = 3 * 60 * 60 * 1000 // 3 horas sin actividad
 const REVISION_MS = 30 * 1000
 const LATIDO_MS = 4 * 60 * 1000
 const CLAVE = 'ultima_actividad_ui'

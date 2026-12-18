@@ -7,6 +7,7 @@ import {
   resolverFichajeFueraDeHorario,
 } from '@/lib/services/autorizaciones-fichaje'
 import { formatearDuracion } from '@/lib/utils/duracion'
+import { mostrarAviso } from '@/lib/utils/aviso-global'
 
 export default function AccionesFichaje({ tipo, id }: { tipo: 'fichaje' | 'caja'; id: string }) {
   const router = useRouter()
@@ -28,7 +29,16 @@ export default function AccionesFichaje({ tipo, id }: { tipo: 'fichaje' | 'caja'
         ? await autorizarControlCaja(id)
         : await resolverFichajeFueraDeHorario(id, aprobar, minutos)
       if (r.error) setError(r.error)
-      else router.refresh()
+      else {
+        mostrarAviso(
+          tipo === 'caja'
+            ? { tipo: 'ok', titulo: 'Caja autorizada', detalle: 'Ya se puede cargar dinero. Se le avisará al empleado.' }
+            : aprobar
+              ? { tipo: 'ok', titulo: 'Fichaje autorizado', detalle: 'Se le avisará al empleado.' }
+              : { tipo: 'error', titulo: 'Fichaje rechazado', detalle: 'Se le avisará al empleado.' }
+        )
+        router.refresh()
+      }
     })
   }
 

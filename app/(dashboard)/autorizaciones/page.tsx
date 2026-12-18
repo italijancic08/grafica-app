@@ -84,6 +84,16 @@ export default async function AutorizacionesPage() {
                 <p className="text-slate-600">
                   La caja no coincidió al fichar la {c.momento === 'ENTRADA' ? 'entrada' : 'salida'}. La carga de dinero está inhabilitada.
                 </p>
+                {c.monto_sistema !== null && c.monto_real !== null && (
+                  <p className="mt-1 text-slate-700">
+                    Sistema: <strong>{formatearMoneda(Number(c.monto_sistema))}</strong> · Real:{' '}
+                    <strong>{formatearMoneda(Number(c.monto_real))}</strong> ·{' '}
+                    {Number(c.monto_real) < Number(c.monto_sistema) ? 'Falta' : 'Sobra'}:{' '}
+                    <strong className={Number(c.monto_real) < Number(c.monto_sistema) ? 'text-red-600' : 'text-amber-600'}>
+                      {formatearMoneda(Math.abs(Number(c.monto_real) - Number(c.monto_sistema)))}
+                    </strong>
+                  </p>
+                )}
               </div>
               <AccionesFichaje tipo="caja" id={c.id} />
             </li>

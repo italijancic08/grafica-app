@@ -119,7 +119,7 @@ export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput)
       .eq('id', user.id)
       .single()
 
-    const { error: errorSolicitud } = await supabase.from('solicitudes_retiro').insert({
+    const { data: solicitudNueva, error: errorSolicitud } = await supabase.from('solicitudes_retiro').insert({
       movimiento_id: parsed.data.id,
       monto: parsed.data.monto,
       concepto: parsed.data.concepto,
@@ -128,7 +128,7 @@ export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput)
       comprobante_url: parsed.data.comprobante_url,
       solicitante_id: user.id,
       solicitante_nombre: perfil?.nombre ?? 'Usuario',
-    })
+    }).select('id').single()
 
     if (errorSolicitud) {
       console.error('[Caja] solicitud de retiro', errorSolicitud.message)
@@ -137,7 +137,8 @@ export async function registrarMovimientoManual(input: MovimientoCajaNuevoInput)
 
     await avisarAutorizacion(
       `retiro de dinero (${perfil?.nombre ?? 'Usuario'})`,
-      `${perfil?.nombre ?? 'Usuario'} pide retirar ${formatearMoneda(parsed.data.monto)}.\nConcepto: ${parsed.data.concepto}`
+      `${perfil?.nombre ?? 'Usuario'} pide retirar ${formatearMoneda(parsed.data.monto)}.\nConcepto: ${parsed.data.concepto}`,
+      solicitudNueva ? { tipo: 'retiro', entidadId: solicitudNueva.id as string } : undefined
     )
 
     revalidatePath('/caja')

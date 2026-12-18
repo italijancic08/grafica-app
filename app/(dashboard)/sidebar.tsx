@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, use, useState } from 'react'
+import { Suspense, use, useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -30,6 +30,7 @@ import {
 
 import { cerrarSesion } from '@/lib/services/auth'
 import BotonCerrarSesion from './boton-cerrar-sesion'
+import { instalarCargaGlobal, useCargando } from '@/lib/utils/carga-global'
 
 const NAV_COMPARTIDA = [
   { nombre: 'Fichaje de personal', href: '/fichaje', icono: Clock3 },
@@ -59,6 +60,19 @@ const NAV_CUENTA = [
   { nombre: 'Mi cuenta', href: '/mi-cuenta', icono: UserCircle },
   { nombre: 'Notificaciones', href: '/alertas', icono: Bell },
 ]
+
+// Barra de carga indeterminada (mismo estilo que la del login).
+function BarraCarga({ className }: { className: string }) {
+  return (
+    <div
+      role="progressbar"
+      aria-label="Cargando"
+      className={`pointer-events-none absolute inset-x-0 h-1 overflow-hidden bg-white/10 ${className}`}
+    >
+      <div className="barra-carga-login h-full w-1/3 rounded-full bg-red-500" />
+    </div>
+  )
+}
 
 type ItemNavegacion = {
   nombre: string
@@ -90,6 +104,24 @@ export default function Sidebar({
   const pathname = usePathname()
   const esAdministrador = rol === 'administrador'
   const [abierto, setAbierto] = useState(false)
+  // Pantalla de la que se salió al tocar un enlace: mientras la ruta siga siendo
+  // esa, la nueva pantalla todavía está cargando y se muestra la barra.
+  const [saliendoDe, setSaliendoDe] = useState<string | null>(null)
+  const cargandoGlobal = useCargando()
+  const cargando = cargandoGlobal || (saliendoDe !== null && saliendoDe === pathname)
+
+  // Cuenta los pedidos en curso (acciones, búsquedas, recargas...) para la barra.
+  useEffect(() => {
+    instalarCargaGlobal()
+  }, [])
+
+  function alNavegar(href: string) {
+    setAbierto(false)
+    if (href === pathname) return
+    setSaliendoDe(pathname)
+    // Red de seguridad: si la navegación no termina, la barra no queda para siempre.
+    setTimeout(() => setSaliendoDe((actual) => (actual === pathname ? null : actual)), 15000)
+  }
 
   function esActivo(href: string) {
     if (href === '/') return pathname === '/'
@@ -108,7 +140,7 @@ export default function Sidebar({
       <Link
         href={href}
         title={nombre}
-        onClick={() => setAbierto(false)}
+        onClick={() => alNavegar(href)}
         className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
           activo
             ? 'bg-gradient-to-r from-slate-500/40 to-slate-600/25 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
@@ -152,6 +184,7 @@ export default function Sidebar({
         <p className="truncate text-sm font-medium text-white">{nombre}</p>
         <p className="text-xs capitalize text-slate-400">{rol}</p>
       </div>
+      {cargando && <BarraCarga className="bottom-0" />}
     </header>
 
     {/* Fondo oscuro detrás del menú: solo en celular */}
@@ -168,6 +201,7 @@ export default function Sidebar({
         abierto ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
+      {cargando && <BarraCarga className="top-0 z-10" />}
       <button
         type="button"
         onClick={() => setAbierto(false)}

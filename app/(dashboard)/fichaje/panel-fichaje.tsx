@@ -7,7 +7,19 @@ import {
   obtenerFichajeAbierto,
 } from '@/lib/services/fichaje'
 import { formatearFechaHoraArgentina } from '@/lib/utils/semana-fichaje'
+import { formatearMoneda } from '@/lib/utils/formato'
 import DialogoControlCaja from './dialogo-control-caja'
+
+type ResumenCaja = { sistema: number | null; real: number; diferencia: number | null }
+
+function textoDiferencia(c: ResumenCaja | null | undefined) {
+  if (!c) return ''
+  let t = ` Monto real: ${formatearMoneda(c.real)}.`
+  if (c.sistema !== null && c.diferencia !== null) {
+    t += ` Según el sistema: ${formatearMoneda(c.sistema)}. ${c.diferencia < 0 ? 'Falta' : 'Sobra'}: ${formatearMoneda(Math.abs(c.diferencia))}.`
+  }
+  return t
+}
 
 export default function PanelFichaje() {
   const [abierto, setAbierto] =
@@ -45,14 +57,14 @@ export default function PanelFichaje() {
     cargarEstado()
   }, [])
 
-  async function entrada(coincide: boolean) {
+  async function entrada(coincide: boolean, montoReal?: number) {
     setProcesando(true)
     setError(null)
     setMensaje(null)
 
     try {
       const resultado =
-        await ficharEntrada({ cajaCoincide: coincide })
+        await ficharEntrada({ cajaCoincide: coincide, montoReal })
 
       if (resultado.error) {
         setError(resultado.error)
@@ -62,7 +74,10 @@ export default function PanelFichaje() {
       setMensaje(
         'Entrada registrada correctamente.' +
           (resultado.sujetoAAuditoria ? ' Fichaje fuera de horario: sujeto a auditoría.' : '') +
-          (resultado.cajaPendiente ? ' La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.' : '')
+          (resultado.cajaPendiente
+            ? ' La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.' +
+              textoDiferencia(resultado.controlCaja)
+            : '')
       )
 
       await cargarEstado()
@@ -71,14 +86,14 @@ export default function PanelFichaje() {
     }
   }
 
-  async function salida(coincide: boolean) {
+  async function salida(coincide: boolean, montoReal?: number) {
     setProcesando(true)
     setError(null)
     setMensaje(null)
 
     try {
       const resultado =
-        await ficharSalida({ cajaCoincide: coincide })
+        await ficharSalida({ cajaCoincide: coincide, montoReal })
 
       if (resultado.error) {
         setError(resultado.error)
@@ -87,7 +102,10 @@ export default function PanelFichaje() {
 
       setMensaje(
         'Salida registrada correctamente.' +
-          (resultado.cajaPendiente ? ' La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.' : '')
+          (resultado.cajaPendiente
+            ? ' La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.' +
+              textoDiferencia(resultado.controlCaja)
+            : '')
       )
 
       await cargarEstado()
@@ -169,11 +187,11 @@ export default function PanelFichaje() {
         <DialogoControlCaja
           momento={dialogo}
           procesando={procesando}
-          onResponder={async (coincide) => {
+          onResponder={async (coincide, montoReal) => {
             const cual = dialogo
             setDialogo(null)
-            if (cual === 'entrada') await entrada(coincide)
-            else await salida(coincide)
+            if (cual === 'entrada') await entrada(coincide, montoReal)
+            else await salida(coincide, montoReal)
           }}
           onCancelar={() => setDialogo(null)}
         />

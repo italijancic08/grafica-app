@@ -15,7 +15,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('motivo') === 'inactividad') {
-      setError('Tu sesión se cerró por 60 minutos de inactividad. Volvé a iniciar sesión.')
+      setError('Tu sesión se cerró por 3 horas de inactividad. Volvé a iniciar sesión.')
     }
   }, [])
 
@@ -36,13 +36,30 @@ export default function LoginPage() {
     }
 
     // Una sola navegación (antes push + refresh renderizaban el panel dos
-    // veces). El botón queda en "Ingresando..." hasta que carga el panel.
+    // veces). El botón y la barra de carga quedan activos hasta que carga el panel.
     router.replace('/')
+
+    // Red de seguridad: si por algún motivo la navegación no termina, no se
+    // deja la pantalla cargando para siempre.
+    setTimeout(() => {
+      setCargando(false)
+      setError('No se pudo completar el ingreso. Probá de nuevo.')
+    }, 20000)
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-white p-8 shadow-xl">
+        {/* Barra de carga arriba del recuadro (como en el login de Google) */}
+        {cargando && (
+          <div
+            role="progressbar"
+            aria-label="Ingresando"
+            className="absolute inset-x-0 top-0 h-1 overflow-hidden bg-red-100"
+          >
+            <div className="barra-carga-login h-full w-1/3 rounded-full bg-red-600" />
+          </div>
+        )}
         <h1 className="mb-6 border-l-4 border-red-600 pl-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
           Iniciar sesión
         </h1>

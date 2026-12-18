@@ -110,10 +110,7 @@ export default async function CajaPage({
           <ul className="space-y-1 text-amber-900">
             {solicitudesRetiro.map((s) => (
               <li key={s.id}>
-                {formatearMoneda(s.monto)} · {s.concepto} · {s.solicitante_nombre} ·{' '}
-                {s.estado === 'PENDIENTE'
-                  ? 'pendiente'
-                  : `rechazado${s.motivo_rechazo ? `: ${s.motivo_rechazo}` : ''}`}
+                {formatearMoneda(s.monto)} · {s.concepto} · {s.solicitante_nombre} · pendiente
               </li>
             ))}
           </ul>

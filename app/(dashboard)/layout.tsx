@@ -7,6 +7,7 @@ import AlertaTercerizaciones from './alerta-tercerizaciones'
 import GuardiaInactividad from './guardia-inactividad'
 import MensajesPendientes from './mensajes-pendientes'
 import PantallaFichaje from './pantalla-fichaje'
+import AvisosAutorizacion from './avisos-autorizacion'
 import CorteAutomatico from './corte-automatico'
 import { listarMensajesPendientes } from '@/lib/services/mensajes'
 import { contarSolicitudesPendientes } from '@/lib/services/solicitudes-retiro'
@@ -70,6 +71,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       return (
         <>
           <GuardiaInactividad />
+          <AvisosAutorizacion sondear />
           <PantallaFichaje estado={estadoFichaje} />
         </>
       )
@@ -86,6 +88,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="flex min-h-screen bg-[#f4f6fb]">
       <GuardiaInactividad />
+      <AvisosAutorizacion sondear={!esAdmin} />
       {horaDeCorte && <CorteAutomatico hasta={horaDeCorte} />}
       <Suspense fallback={null}>
         <MensajesPendientesCarga />

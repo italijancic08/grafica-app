@@ -8,6 +8,7 @@ const TAREAS_RAPIDAS = [
   'Armado',
   'Empaquetado',
   'Colocación',
+  'Ploteo',
 ]
 
 // Recibe el rubro porque otras pantallas todavía lo envían, pero ya no se usa.

@@ -162,6 +162,10 @@ export async function registrarPagoMixto(input: {
 }
 
 export async function actualizarPago(pagoId: string, input: PagoEditInput) {
+  // Cambiar el importe de un pago también mueve la caja: se bloquea igual que cargar dinero.
+  const cajaBloqueada = await errorSiCajaInhabilitada()
+  if (cajaBloqueada) return { error: cajaBloqueada.error }
+
   const parsed = pagoEditSchema.safeParse(input)
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message }

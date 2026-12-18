@@ -19,6 +19,29 @@ body {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
 }
 
+/* Barra de carga indeterminada (login): una franja que se desliza de lado a lado */
+@keyframes barra-carga-login {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(150%) scaleX(1.6);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+.barra-carga-login {
+  animation: barra-carga-login 1.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-carga-login {
+    animation-duration: 3s;
+  }
+}
+
 /* Barra de desplazamiento de la navegación lateral */
 .sidebar-scrollbar-left {
   direction: rtl;

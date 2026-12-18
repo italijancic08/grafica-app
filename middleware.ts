@@ -1,9 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
-// La sesión expira tras 60 minutos sin actividad.
+// La sesión expira tras 3 horas sin actividad.
 const COOKIE_ACTIVIDAD = 'ultima_actividad'
-const LIMITE_INACTIVIDAD_MS = 60 * 60 * 1000
+const LIMITE_INACTIVIDAD_MS = 3 * 60 * 60 * 1000
 
 export async function middleware(request: NextRequest) {
   // Las tareas programadas (/api/cron/*) no tienen sesión de usuario: cada ruta
@@ -18,6 +18,12 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname === '/pantalla' ||
     request.nextUrl.pathname.startsWith('/api/pantalla')
   ) {
+    return NextResponse.next()
+  }
+
+  // Autorización desde el mail: el administrador entra con un enlace único que
+  // vence (no requiere iniciar sesión). El token se valida en la propia página.
+  if (request.nextUrl.pathname.startsWith('/autorizar/')) {
     return NextResponse.next()
   }
 
@@ -52,7 +58,7 @@ export async function middleware(request: NextRequest) {
 
   const esRutaLogin = request.nextUrl.pathname.startsWith('/login')
 
-  // Expiración por inactividad: si pasaron más de 60 min desde la última
+  // Expiración por inactividad: si pasaron más de 3 horas desde la última
   // actividad registrada, se cierra la sesión.
   const ahora = Date.now()
   const ultima = Number(request.cookies.get(COOKIE_ACTIVIDAD)?.value)
@@ -70,11 +76,23 @@ export async function middleware(request: NextRequest) {
     return destino
   }
 
+  // Sin sesión no tiene sentido conservar la marca de actividad. Si quedaba una
+  // marca vieja (por ejemplo, tras un cierre por inactividad hecho desde el
+  // navegador, que no puede borrar esta cookie), el siguiente inicio de sesión
+  // se tomaba como "inactivo" y volvía al login en bucle. Se borra acá, al
+  // pasar por /login, antes de que la persona vuelva a ingresar.
+  if (!user && request.cookies.has(COOKIE_ACTIVIDAD)) {
+    request.cookies.delete(COOKIE_ACTIVIDAD)
+    response.cookies.delete(COOKIE_ACTIVIDAD)
+  }
+
   // Si no hay usuario y no está en /login, lo mandamos a /login
   if (!user && !esRutaLogin) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
-    return NextResponse.redirect(url)
+    const redireccion = NextResponse.redirect(url)
+    redireccion.cookies.delete(COOKIE_ACTIVIDAD)
+    return redireccion
   }
 
   // Si ya hay usuario y está en /login, lo mandamos al dashboard

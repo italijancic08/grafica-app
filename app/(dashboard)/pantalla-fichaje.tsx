@@ -10,7 +10,10 @@ import {
 } from '@/lib/services/fichaje'
 import { cerrarSesion } from '@/lib/services/auth'
 import { formatearDuracion } from '@/lib/utils/duracion'
+import { formatearMoneda } from '@/lib/utils/formato'
 import DialogoControlCaja from './fichaje/dialogo-control-caja'
+
+type ResumenCaja = { sistema: number | null; real: number; diferencia: number | null }
 
 type Estado = {
   usuario: { nombre: string }
@@ -37,20 +40,20 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
   const [aviso, setAviso] = useState(estado.avisoCorte)
   const [pidiendo, setPidiendo] = useState(false)
   const [motivo, setMotivo] = useState('')
-  const [resultado, setResultado] = useState<{ auditoria: boolean; caja: boolean } | null>(null)
+  const [resultado, setResultado] = useState<{ auditoria: boolean; caja: boolean; control: ResumenCaja | null } | null>(null)
 
-  async function entrada(coincide: boolean) {
+  async function entrada(coincide: boolean, montoReal?: number) {
     setProcesando(true)
     setError(null)
     try {
-      const r = await ficharEntrada({ cajaCoincide: coincide })
+      const r = await ficharEntrada({ cajaCoincide: coincide, montoReal })
       setDialogo(null)
       if (r.error) {
         setError(r.error)
         return
       }
       if (r.sujetoAAuditoria || r.cajaPendiente) {
-        setResultado({ auditoria: Boolean(r.sujetoAAuditoria), caja: Boolean(r.cajaPendiente) })
+        setResultado({ auditoria: Boolean(r.sujetoAAuditoria), caja: Boolean(r.cajaPendiente), control: r.controlCaja ?? null })
       } else {
         router.refresh()
       }
@@ -59,18 +62,18 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
     }
   }
 
-  async function salidaTrasCorte(coincide: boolean) {
+  async function salidaTrasCorte(coincide: boolean, montoReal?: number) {
     setProcesando(true)
     setError(null)
     try {
-      const r = await ficharSalidaTrasCorte({ cajaCoincide: coincide })
+      const r = await ficharSalidaTrasCorte({ cajaCoincide: coincide, montoReal })
       setDialogo(null)
       if (r.error) {
         setError(r.error)
         return
       }
       setAviso(null)
-      if (r.cajaPendiente) setResultado({ auditoria: false, caja: true })
+      if (r.cajaPendiente) setResultado({ auditoria: false, caja: true, control: r.controlCaja ?? null })
       else router.refresh()
     } finally {
       setProcesando(false)
@@ -126,9 +129,25 @@ export default function PantallaFichaje({ estado }: { estado: Estado }) {
               </p>
             )}
             {resultado.caja && (
-              <p className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-                La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.
-              </p>
+              <div className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+                <p>La caja no coincide: la carga de dinero queda inhabilitada hasta que un administrador la autorice.</p>
+                {resultado.control && (
+                  <div className="mt-2 space-y-0.5 border-t border-red-200 pt-2 text-slate-800">
+                    {resultado.control.sistema !== null && (
+                      <p>Según el sistema: <strong>{formatearMoneda(resultado.control.sistema)}</strong></p>
+                    )}
+                    <p>Monto real: <strong>{formatearMoneda(resultado.control.real)}</strong></p>
+                    {resultado.control.diferencia !== null && (
+                      <p>
+                        {resultado.control.diferencia < 0 ? 'Falta' : 'Sobra'}:{' '}
+                        <strong className={resultado.control.diferencia < 0 ? 'text-red-700' : 'text-amber-700'}>
+                          {formatearMoneda(Math.abs(resultado.control.diferencia))}
+                        </strong>
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
             <button
               type="button"

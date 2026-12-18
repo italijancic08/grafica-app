@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { resolverSolicitudRetiro } from '@/lib/services/solicitudes-retiro'
+import { mostrarAviso } from '@/lib/utils/aviso-global'
 
 export default function AccionesSolicitud({ id }: { id: string }) {
   const router = useRouter()
@@ -22,7 +23,14 @@ export default function AccionesSolicitud({ id }: { id: string }) {
     startTransition(async () => {
       const r = await resolverSolicitudRetiro(id, aprobar, motivo)
       if (r.error) setError(r.error)
-      else router.refresh()
+      else {
+        mostrarAviso({
+          tipo: aprobar ? 'ok' : 'error',
+          titulo: aprobar ? 'Retiro autorizado' : 'Retiro rechazado',
+          detalle: aprobar ? 'Se registró en la caja y se le avisará al empleado.' : 'Se le avisará al empleado.',
+        })
+        router.refresh()
+      }
     })
   }
 
